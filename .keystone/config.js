@@ -1392,7 +1392,7 @@ module.exports = __toCommonJS(keystone_exports);
 
 // features/keystone/index.ts
 var import_auth = require("@keystone-6/auth");
-var import_core91 = require("@keystone-6/core");
+var import_core92 = require("@keystone-6/core");
 
 // features/keystone/models/fields.ts
 var import_fields = require("@keystone-6/core/fields");
@@ -9622,8 +9622,8 @@ var Account = (0, import_core25.list)({
   hooks: {
     resolveInput({ operation, resolvedData }) {
       if (operation === "create" && !resolvedData.accountNumber) {
-        const timestamp29 = Date.now();
-        resolvedData.accountNumber = `ACC-${(/* @__PURE__ */ new Date()).getFullYear()}-${String(timestamp29).slice(-6)}`;
+        const timestamp30 = Date.now();
+        resolvedData.accountNumber = `ACC-${(/* @__PURE__ */ new Date()).getFullYear()}-${String(timestamp30).slice(-6)}`;
       }
       return resolvedData;
     }
@@ -10001,8 +10001,8 @@ var Invoice = (0, import_core27.list)({
   hooks: {
     resolveInput({ operation, resolvedData }) {
       if (operation === "create" && !resolvedData.invoiceNumber) {
-        const timestamp29 = Date.now();
-        resolvedData.invoiceNumber = `INV-${(/* @__PURE__ */ new Date()).getFullYear()}-${String(timestamp29).slice(-6)}`;
+        const timestamp30 = Date.now();
+        resolvedData.invoiceNumber = `INV-${(/* @__PURE__ */ new Date()).getFullYear()}-${String(timestamp30).slice(-6)}`;
       }
       return resolvedData;
     }
@@ -10366,16 +10366,75 @@ function generateSecureToken() {
   return "ctok_" + crypto3.randomBytes(32).toString("hex");
 }
 
-// features/keystone/models/LineItem.ts
+// features/keystone/models/LiveStream.ts
 var import_core30 = require("@keystone-6/core");
 var import_fields33 = require("@keystone-6/core/fields");
+var LiveStream = (0, import_core30.list)({
+  access: {
+    operation: {
+      query: () => true,
+      create: permissions.canAccessDashboard,
+      update: permissions.canAccessDashboard,
+      delete: permissions.canAccessDashboard
+    }
+  },
+  fields: {
+    title: (0, import_fields33.text)({
+      validation: { isRequired: true }
+    }),
+    description: (0, import_fields33.text)(),
+    status: (0, import_fields33.select)({
+      type: "enum",
+      options: [
+        { label: "Scheduled", value: "scheduled" },
+        { label: "Live", value: "live" },
+        { label: "Ended", value: "ended" }
+      ],
+      defaultValue: "scheduled",
+      validation: { isRequired: true }
+    }),
+    channelName: (0, import_fields33.text)({
+      validation: { isRequired: true },
+      isIndexed: "unique"
+    }),
+    host: (0, import_fields33.relationship)({
+      ref: "User"
+    }),
+    products: (0, import_fields33.relationship)({
+      ref: "Product",
+      many: true
+    }),
+    pinnedProduct: (0, import_fields33.relationship)({
+      ref: "Product"
+    }),
+    scheduledAt: (0, import_fields33.timestamp)(),
+    startedAt: (0, import_fields33.timestamp)(),
+    endedAt: (0, import_fields33.timestamp)(),
+    coverImage: (0, import_fields33.text)(),
+    viewerCount: (0, import_fields33.integer)({
+      defaultValue: 0
+    }),
+    likes: (0, import_fields33.integer)({
+      defaultValue: 0
+    }),
+    metadata: (0, import_fields33.json)(),
+    ...trackingFields
+  },
+  ui: {
+    labelField: "title"
+  }
+});
+
+// features/keystone/models/LineItem.ts
+var import_core31 = require("@keystone-6/core");
+var import_fields34 = require("@keystone-6/core/fields");
 var formatCurrency2 = (amount, currencyCode) => {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: currencyCode
   }).format(amount);
 };
-var LineItem = (0, import_core30.list)({
+var LineItem = (0, import_core31.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadOrders({ session }) || permissions.canManageOrders({ session }),
@@ -10407,55 +10466,55 @@ var LineItem = (0, import_core30.list)({
   },
   fields: {
     // Core fields
-    quantity: (0, import_fields33.integer)({
+    quantity: (0, import_fields34.integer)({
       validation: { isRequired: true }
     }),
-    metadata: (0, import_fields33.json)(),
-    isReturn: (0, import_fields33.checkbox)(),
-    isGiftcard: (0, import_fields33.checkbox)(),
-    shouldMerge: (0, import_fields33.checkbox)({
+    metadata: (0, import_fields34.json)(),
+    isReturn: (0, import_fields34.checkbox)(),
+    isGiftcard: (0, import_fields34.checkbox)(),
+    shouldMerge: (0, import_fields34.checkbox)({
       defaultValue: true
     }),
-    allowDiscounts: (0, import_fields33.checkbox)({
+    allowDiscounts: (0, import_fields34.checkbox)({
       defaultValue: true
     }),
-    hasShipping: (0, import_fields33.checkbox)(),
+    hasShipping: (0, import_fields34.checkbox)(),
     // Relationships
-    claimOrder: (0, import_fields33.relationship)({
+    claimOrder: (0, import_fields34.relationship)({
       ref: "ClaimOrder.lineItems"
     }),
-    cart: (0, import_fields33.relationship)({
+    cart: (0, import_fields34.relationship)({
       ref: "Cart.lineItems"
     }),
-    swap: (0, import_fields33.relationship)({
+    swap: (0, import_fields34.relationship)({
       ref: "Swap.lineItems"
     }),
-    productVariant: (0, import_fields33.relationship)({
+    productVariant: (0, import_fields34.relationship)({
       ref: "ProductVariant.lineItems"
     }),
-    claimItems: (0, import_fields33.relationship)({
+    claimItems: (0, import_fields34.relationship)({
       ref: "ClaimItem.lineItem",
       many: true
     }),
-    lineItemAdjustments: (0, import_fields33.relationship)({
+    lineItemAdjustments: (0, import_fields34.relationship)({
       ref: "LineItemAdjustment.lineItem",
       many: true
     }),
-    lineItemTaxLines: (0, import_fields33.relationship)({
+    lineItemTaxLines: (0, import_fields34.relationship)({
       ref: "LineItemTaxLine.lineItem",
       many: true
     }),
-    returnItems: (0, import_fields33.relationship)({
+    returnItems: (0, import_fields34.relationship)({
       ref: "ReturnItem.lineItem",
       many: true
     }),
-    ...(0, import_core30.group)({
+    ...(0, import_core31.group)({
       label: "Virtual Fields",
       description: "Virtual fields for line item",
       fields: {
-        title: (0, import_fields33.virtual)({
-          field: import_core30.graphql.field({
-            type: import_core30.graphql.String,
+        title: (0, import_fields34.virtual)({
+          field: import_core31.graphql.field({
+            type: import_core31.graphql.String,
             async resolve(item, args, context) {
               const sudoContext = context.sudo();
               const lineItem = await sudoContext.query.LineItem.findOne({
@@ -10469,9 +10528,9 @@ var LineItem = (0, import_core30.list)({
             }
           })
         }),
-        thumbnail: (0, import_fields33.virtual)({
-          field: import_core30.graphql.field({
-            type: import_core30.graphql.String,
+        thumbnail: (0, import_fields34.virtual)({
+          field: import_core31.graphql.field({
+            type: import_core31.graphql.String,
             async resolve(item, args, context) {
               const sudoContext = context.sudo();
               const lineItem = await sudoContext.query.LineItem.findOne({
@@ -10497,9 +10556,9 @@ var LineItem = (0, import_core30.list)({
             }
           })
         }),
-        description: (0, import_fields33.virtual)({
-          field: import_core30.graphql.field({
-            type: import_core30.graphql.JSON,
+        description: (0, import_fields34.virtual)({
+          field: import_core31.graphql.field({
+            type: import_core31.graphql.JSON,
             async resolve(item, args, context) {
               const sudoContext = context.sudo();
               const lineItem = await sudoContext.query.LineItem.findOne({
@@ -10513,9 +10572,9 @@ var LineItem = (0, import_core30.list)({
             }
           })
         }),
-        originalPrice: (0, import_fields33.virtual)({
-          field: import_core30.graphql.field({
-            type: import_core30.graphql.String,
+        originalPrice: (0, import_fields34.virtual)({
+          field: import_core31.graphql.field({
+            type: import_core31.graphql.String,
             async resolve(item, args, context) {
               const sudoContext = context.sudo();
               const { cart } = await sudoContext.query.LineItem.findOne({
@@ -10551,9 +10610,9 @@ var LineItem = (0, import_core30.list)({
             }
           })
         }),
-        unitPrice: (0, import_fields33.virtual)({
-          field: import_core30.graphql.field({
-            type: import_core30.graphql.String,
+        unitPrice: (0, import_fields34.virtual)({
+          field: import_core31.graphql.field({
+            type: import_core31.graphql.String,
             async resolve(item, args, context) {
               const sudoContext = context.sudo();
               const { cart } = await sudoContext.query.LineItem.findOne({
@@ -10599,9 +10658,9 @@ var LineItem = (0, import_core30.list)({
             }
           })
         }),
-        total: (0, import_fields33.virtual)({
-          field: import_core30.graphql.field({
-            type: import_core30.graphql.String,
+        total: (0, import_fields34.virtual)({
+          field: import_core31.graphql.field({
+            type: import_core31.graphql.String,
             async resolve(item, args, context) {
               const sudoContext = context.sudo();
               const { cart, quantity } = await sudoContext.query.LineItem.findOne({
@@ -10648,9 +10707,9 @@ var LineItem = (0, import_core30.list)({
             }
           })
         }),
-        availableInRegion: (0, import_fields33.virtual)({
-          field: import_core30.graphql.field({
-            type: import_core30.graphql.String,
+        availableInRegion: (0, import_fields34.virtual)({
+          field: import_core31.graphql.field({
+            type: import_core31.graphql.String,
             async resolve(item, args, context) {
               const sudoContext = context.sudo();
               const { cart } = await sudoContext.query.LineItem.findOne({
@@ -10679,9 +10738,9 @@ var LineItem = (0, import_core30.list)({
             }
           })
         }),
-        percentageOff: (0, import_fields33.virtual)({
-          field: import_core30.graphql.field({
-            type: import_core30.graphql.Int,
+        percentageOff: (0, import_fields34.virtual)({
+          field: import_core31.graphql.field({
+            type: import_core31.graphql.Int,
             async resolve(item, args, context) {
               const sudoContext = context.sudo();
               const { cart, quantity } = await sudoContext.query.LineItem.findOne({
@@ -10726,9 +10785,9 @@ var LineItem = (0, import_core30.list)({
 });
 
 // features/keystone/models/LineItemAdjustment.ts
-var import_core31 = require("@keystone-6/core");
-var import_fields34 = require("@keystone-6/core/fields");
-var LineItemAdjustment = (0, import_core31.list)({
+var import_core32 = require("@keystone-6/core");
+var import_fields35 = require("@keystone-6/core/fields");
+var LineItemAdjustment = (0, import_core32.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadOrders({ session }) || permissions.canManageOrders({ session }),
@@ -10738,21 +10797,21 @@ var LineItemAdjustment = (0, import_core31.list)({
     }
   },
   fields: {
-    description: (0, import_fields34.text)({
+    description: (0, import_fields35.text)({
       validation: {
         isRequired: true
       }
     }),
-    amount: (0, import_fields34.integer)({
+    amount: (0, import_fields35.integer)({
       validation: {
         isRequired: true
       }
     }),
-    metadata: (0, import_fields34.json)(),
-    discount: (0, import_fields34.relationship)({
+    metadata: (0, import_fields35.json)(),
+    discount: (0, import_fields35.relationship)({
       ref: "Discount.lineItemAdjustments"
     }),
-    lineItem: (0, import_fields34.relationship)({
+    lineItem: (0, import_fields35.relationship)({
       ref: "LineItem.lineItemAdjustments"
     }),
     ...trackingFields
@@ -10760,9 +10819,9 @@ var LineItemAdjustment = (0, import_core31.list)({
 });
 
 // features/keystone/models/LineItemTaxLine.ts
-var import_core32 = require("@keystone-6/core");
-var import_fields35 = require("@keystone-6/core/fields");
-var LineItemTaxLine = (0, import_core32.list)({
+var import_core33 = require("@keystone-6/core");
+var import_fields36 = require("@keystone-6/core/fields");
+var LineItemTaxLine = (0, import_core33.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadOrders({ session }) || permissions.canManageOrders({ session }),
@@ -10772,19 +10831,19 @@ var LineItemTaxLine = (0, import_core32.list)({
     }
   },
   fields: {
-    rate: (0, import_fields35.float)({
+    rate: (0, import_fields36.float)({
       validation: {
         isRequired: true
       }
     }),
-    name: (0, import_fields35.text)({
+    name: (0, import_fields36.text)({
       validation: {
         isRequired: true
       }
     }),
-    code: (0, import_fields35.text)(),
-    metadata: (0, import_fields35.json)(),
-    lineItem: (0, import_fields35.relationship)({
+    code: (0, import_fields36.text)(),
+    metadata: (0, import_fields36.json)(),
+    lineItem: (0, import_fields36.relationship)({
       ref: "LineItem.lineItemTaxLines"
     }),
     ...trackingFields
@@ -10792,9 +10851,9 @@ var LineItemTaxLine = (0, import_core32.list)({
 });
 
 // features/keystone/models/Location.ts
-var import_core33 = require("@keystone-6/core");
-var import_fields36 = require("@keystone-6/core/fields");
-var Location = (0, import_core33.list)({
+var import_core34 = require("@keystone-6/core");
+var import_fields37 = require("@keystone-6/core/fields");
+var Location = (0, import_core34.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadProducts({ session }) || permissions.canManageProducts({ session }),
@@ -10804,12 +10863,12 @@ var Location = (0, import_core33.list)({
     }
   },
   fields: {
-    name: (0, import_fields36.text)({
+    name: (0, import_fields37.text)({
       validation: { isRequired: true }
     }),
-    description: (0, import_fields36.text)(),
-    address: (0, import_fields36.text)(),
-    variants: (0, import_fields36.relationship)({
+    description: (0, import_fields37.text)(),
+    address: (0, import_fields37.text)(),
+    variants: (0, import_fields37.relationship)({
       ref: "ProductVariant.location",
       many: true
     }),
@@ -10826,13 +10885,13 @@ var Location = (0, import_core33.list)({
 });
 
 // features/keystone/models/Measurement.ts
-var import_core34 = require("@keystone-6/core");
-var import_fields37 = require("@keystone-6/core/fields");
+var import_core35 = require("@keystone-6/core");
+var import_fields38 = require("@keystone-6/core/fields");
 var UNITS = {
   weight: ["g", "kg", "oz", "lb"],
   dimensions: ["cm", "m", "in", "ft"]
 };
-var Measurement = (0, import_core34.list)({
+var Measurement = (0, import_core35.list)({
   access: {
     operation: {
       query: () => true,
@@ -10842,13 +10901,13 @@ var Measurement = (0, import_core34.list)({
     }
   },
   fields: {
-    value: (0, import_fields37.float)({
+    value: (0, import_fields38.float)({
       validation: {
         isRequired: true,
         min: 0
       }
     }),
-    unit: (0, import_fields37.select)({
+    unit: (0, import_fields38.select)({
       type: "string",
       validation: {
         isRequired: true
@@ -10862,7 +10921,7 @@ var Measurement = (0, import_core34.list)({
         displayMode: "select"
       }
     }),
-    type: (0, import_fields37.select)({
+    type: (0, import_fields38.select)({
       type: "string",
       validation: {
         isRequired: true
@@ -10878,7 +10937,7 @@ var Measurement = (0, import_core34.list)({
         displayMode: "select"
       }
     }),
-    productVariant: (0, import_fields37.relationship)({
+    productVariant: (0, import_fields38.relationship)({
       ref: "ProductVariant.measurements"
     }),
     ...trackingFields
@@ -10886,9 +10945,9 @@ var Measurement = (0, import_core34.list)({
 });
 
 // features/keystone/models/MoneyAmount.ts
-var import_core35 = require("@keystone-6/core");
-var import_fields38 = require("@keystone-6/core/fields");
-var MoneyAmount = (0, import_core35.list)({
+var import_core36 = require("@keystone-6/core");
+var import_fields39 = require("@keystone-6/core/fields");
+var MoneyAmount = (0, import_core36.list)({
   access: {
     operation: {
       query: () => true,
@@ -10898,40 +10957,40 @@ var MoneyAmount = (0, import_core35.list)({
     }
   },
   fields: {
-    amount: (0, import_fields38.integer)({
+    amount: (0, import_fields39.integer)({
       validation: {
         isRequired: true
       }
     }),
-    compareAmount: (0, import_fields38.integer)(),
-    minQuantity: (0, import_fields38.integer)(),
-    maxQuantity: (0, import_fields38.integer)(),
-    productVariant: (0, import_fields38.relationship)({
+    compareAmount: (0, import_fields39.integer)(),
+    minQuantity: (0, import_fields39.integer)(),
+    maxQuantity: (0, import_fields39.integer)(),
+    productVariant: (0, import_fields39.relationship)({
       ref: "ProductVariant.prices"
     }),
-    region: (0, import_fields38.relationship)({
+    region: (0, import_fields39.relationship)({
       ref: "Region.moneyAmounts"
     }),
-    currency: (0, import_fields38.relationship)({
+    currency: (0, import_fields39.relationship)({
       ref: "Currency.moneyAmounts"
     }),
-    priceList: (0, import_fields38.relationship)({
+    priceList: (0, import_fields39.relationship)({
       ref: "PriceList.moneyAmounts"
     }),
-    priceSet: (0, import_fields38.relationship)({
+    priceSet: (0, import_fields39.relationship)({
       ref: "PriceSet.prices"
     }),
-    priceRules: (0, import_fields38.relationship)({
+    priceRules: (0, import_fields39.relationship)({
       ref: "PriceRule.moneyAmounts",
       many: true
     }),
-    ...(0, import_core35.group)({
+    ...(0, import_core36.group)({
       label: "Virtual Fields",
       description: "Virtual fields for money amount",
       fields: {
-        displayPrice: (0, import_fields38.virtual)({
-          field: import_core35.graphql.field({
-            type: import_core35.graphql.String,
+        displayPrice: (0, import_fields39.virtual)({
+          field: import_core36.graphql.field({
+            type: import_core36.graphql.String,
             resolve: async (item, args, context) => {
               const { currency, amount } = await context.query.MoneyAmount.findOne({
                 where: { id: item.id },
@@ -10941,18 +11000,18 @@ var MoneyAmount = (0, import_core35.list)({
             }
           })
         }),
-        calculatedPrice: (0, import_fields38.virtual)({
-          field: import_core35.graphql.field({
-            type: import_core35.graphql.object()({
+        calculatedPrice: (0, import_fields39.virtual)({
+          field: import_core36.graphql.field({
+            type: import_core36.graphql.object()({
               name: "CalculatedPrice",
               fields: {
-                calculatedAmount: import_core35.graphql.field({ type: import_core35.graphql.Int }),
-                originalAmount: import_core35.graphql.field({ type: import_core35.graphql.Int }),
-                currencyCode: import_core35.graphql.field({ type: import_core35.graphql.String }),
-                moneyAmountId: import_core35.graphql.field({ type: import_core35.graphql.ID }),
-                variantId: import_core35.graphql.field({ type: import_core35.graphql.ID }),
-                priceListId: import_core35.graphql.field({ type: import_core35.graphql.ID }),
-                priceListType: import_core35.graphql.field({ type: import_core35.graphql.String })
+                calculatedAmount: import_core36.graphql.field({ type: import_core36.graphql.Int }),
+                originalAmount: import_core36.graphql.field({ type: import_core36.graphql.Int }),
+                currencyCode: import_core36.graphql.field({ type: import_core36.graphql.String }),
+                moneyAmountId: import_core36.graphql.field({ type: import_core36.graphql.ID }),
+                variantId: import_core36.graphql.field({ type: import_core36.graphql.ID }),
+                priceListId: import_core36.graphql.field({ type: import_core36.graphql.ID }),
+                priceListType: import_core36.graphql.field({ type: import_core36.graphql.String })
               }
             }),
             resolve: async (item, args, context) => {
@@ -11068,9 +11127,9 @@ var MoneyAmount = (0, import_core35.list)({
 });
 
 // features/keystone/models/Note.ts
-var import_core36 = require("@keystone-6/core");
-var import_fields39 = require("@keystone-6/core/fields");
-var Note = (0, import_core36.list)({
+var import_core37 = require("@keystone-6/core");
+var import_fields40 = require("@keystone-6/core/fields");
+var Note = (0, import_core37.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadOrders({ session }) || permissions.canManageOrders({ session }),
@@ -11080,41 +11139,11 @@ var Note = (0, import_core36.list)({
     }
   },
   fields: {
-    value: (0, import_fields39.text)({
+    value: (0, import_fields40.text)({
       validation: {
         isRequired: true
       }
     }),
-    resourceType: (0, import_fields39.text)({
-      validation: {
-        isRequired: true
-      }
-    }),
-    resourceId: (0, import_fields39.text)({
-      validation: {
-        isRequired: true
-      }
-    }),
-    authorId: (0, import_fields39.text)(),
-    metadata: (0, import_fields39.json)(),
-    ...trackingFields
-  }
-});
-
-// features/keystone/models/Notification.ts
-var import_core37 = require("@keystone-6/core");
-var import_fields40 = require("@keystone-6/core/fields");
-var Notification = (0, import_core37.list)({
-  access: {
-    operation: {
-      query: ({ session }) => permissions.canReadUsers({ session }) || permissions.canManageUsers({ session }),
-      create: permissions.canManageUsers,
-      update: permissions.canManageUsers,
-      delete: permissions.canManageUsers
-    }
-  },
-  fields: {
-    eventName: (0, import_fields40.text)(),
     resourceType: (0, import_fields40.text)({
       validation: {
         isRequired: true
@@ -11125,31 +11154,16 @@ var Notification = (0, import_core37.list)({
         isRequired: true
       }
     }),
-    to: (0, import_fields40.text)({
-      validation: {
-        isRequired: true
-      }
-    }),
-    data: (0, import_fields40.json)(),
-    parentId: (0, import_fields40.text)(),
-    notificationProvider: (0, import_fields40.relationship)({
-      ref: "NotificationProvider.notifications"
-    }),
-    user: (0, import_fields40.relationship)({
-      ref: "User.notifications"
-    }),
-    otherNotifications: (0, import_fields40.relationship)({
-      ref: "Notification",
-      many: true
-    }),
+    authorId: (0, import_fields40.text)(),
+    metadata: (0, import_fields40.json)(),
     ...trackingFields
   }
 });
 
-// features/keystone/models/NotificationProvider.ts
+// features/keystone/models/Notification.ts
 var import_core38 = require("@keystone-6/core");
 var import_fields41 = require("@keystone-6/core/fields");
-var NotificationProvider = (0, import_core38.list)({
+var Notification = (0, import_core38.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadUsers({ session }) || permissions.canManageUsers({ session }),
@@ -11159,10 +11173,55 @@ var NotificationProvider = (0, import_core38.list)({
     }
   },
   fields: {
-    isInstalled: (0, import_fields41.checkbox)({
+    eventName: (0, import_fields41.text)(),
+    resourceType: (0, import_fields41.text)({
+      validation: {
+        isRequired: true
+      }
+    }),
+    resourceId: (0, import_fields41.text)({
+      validation: {
+        isRequired: true
+      }
+    }),
+    to: (0, import_fields41.text)({
+      validation: {
+        isRequired: true
+      }
+    }),
+    data: (0, import_fields41.json)(),
+    parentId: (0, import_fields41.text)(),
+    notificationProvider: (0, import_fields41.relationship)({
+      ref: "NotificationProvider.notifications"
+    }),
+    user: (0, import_fields41.relationship)({
+      ref: "User.notifications"
+    }),
+    otherNotifications: (0, import_fields41.relationship)({
+      ref: "Notification",
+      many: true
+    }),
+    ...trackingFields
+  }
+});
+
+// features/keystone/models/NotificationProvider.ts
+var import_core39 = require("@keystone-6/core");
+var import_fields42 = require("@keystone-6/core/fields");
+var NotificationProvider = (0, import_core39.list)({
+  access: {
+    operation: {
+      query: ({ session }) => permissions.canReadUsers({ session }) || permissions.canManageUsers({ session }),
+      create: permissions.canManageUsers,
+      update: permissions.canManageUsers,
+      delete: permissions.canManageUsers
+    }
+  },
+  fields: {
+    isInstalled: (0, import_fields42.checkbox)({
       defaultValue: true
     }),
-    notifications: (0, import_fields41.relationship)({
+    notifications: (0, import_fields42.relationship)({
       ref: "Notification.notificationProvider",
       many: true
     }),
@@ -11171,9 +11230,9 @@ var NotificationProvider = (0, import_core38.list)({
 });
 
 // features/keystone/models/OAuthApp.ts
-var import_core39 = require("@keystone-6/core");
-var import_fields42 = require("@keystone-6/core/fields");
-var OAuthApp = (0, import_core39.list)({
+var import_core40 = require("@keystone-6/core");
+var import_fields43 = require("@keystone-6/core/fields");
+var OAuthApp = (0, import_core40.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadApps({ session }) || permissions.canManageApps({ session }),
@@ -11183,12 +11242,12 @@ var OAuthApp = (0, import_core39.list)({
     }
   },
   fields: {
-    name: (0, import_fields42.text)({
+    name: (0, import_fields43.text)({
       validation: {
         isRequired: true
       }
     }),
-    clientId: (0, import_fields42.text)({
+    clientId: (0, import_fields43.text)({
       isIndexed: "unique",
       hooks: {
         resolveInput: ({ operation, resolvedData }) => {
@@ -11204,7 +11263,7 @@ var OAuthApp = (0, import_core39.list)({
         description: "Auto-generated unique identifier for your application."
       }
     }),
-    clientSecret: (0, import_fields42.text)({
+    clientSecret: (0, import_fields43.text)({
       hooks: {
         resolveInput: ({ operation, resolvedData }) => {
           if (operation === "create" && !resolvedData.clientSecret) {
@@ -11220,24 +11279,24 @@ var OAuthApp = (0, import_core39.list)({
         description: "Auto-generated secret key. Keep this secure - it's used to authenticate your application."
       }
     }),
-    redirectUris: (0, import_fields42.json)({
+    redirectUris: (0, import_fields43.json)({
       defaultValue: [],
       ui: {
         description: "Array of allowed redirect URIs for OAuth callbacks"
       }
     }),
-    scopes: (0, import_fields42.json)({
+    scopes: (0, import_fields43.json)({
       defaultValue: DEFAULT_SCOPES,
       ui: {
         description: "Array of allowed OAuth scopes that map to permissions"
       }
     }),
-    webhookUrl: (0, import_fields42.text)({
+    webhookUrl: (0, import_fields43.text)({
       ui: {
         description: "URL to receive webhook notifications"
       }
     }),
-    status: (0, import_fields42.select)({
+    status: (0, import_fields43.select)({
       options: [
         { label: "Active", value: "active" },
         { label: "Suspended", value: "suspended" },
@@ -11245,31 +11304,31 @@ var OAuthApp = (0, import_core39.list)({
       ],
       defaultValue: "active"
     }),
-    installUrl: (0, import_fields42.text)({
+    installUrl: (0, import_fields43.text)({
       ui: {
         description: "URL where users can install this app"
       }
     }),
-    uninstallUrl: (0, import_fields42.text)({
+    uninstallUrl: (0, import_fields43.text)({
       ui: {
         description: "URL to handle app uninstallation"
       }
     }),
-    description: (0, import_fields42.text)({
+    description: (0, import_fields43.text)({
       ui: {
         displayMode: "textarea"
       }
     }),
-    metadata: (0, import_fields42.json)({
+    metadata: (0, import_fields43.json)({
       defaultValue: {},
       ui: {
         description: "Additional app-specific configuration and settings"
       }
     }),
-    developerEmail: (0, import_fields42.text)(),
-    privacyPolicyUrl: (0, import_fields42.text)(),
-    termsOfServiceUrl: (0, import_fields42.text)(),
-    supportUrl: (0, import_fields42.text)(),
+    developerEmail: (0, import_fields43.text)(),
+    privacyPolicyUrl: (0, import_fields43.text)(),
+    termsOfServiceUrl: (0, import_fields43.text)(),
+    supportUrl: (0, import_fields43.text)(),
     ...trackingFields
   },
   ui: {
@@ -11281,9 +11340,9 @@ var OAuthApp = (0, import_core39.list)({
 });
 
 // features/keystone/models/OAuthToken.ts
-var import_core40 = require("@keystone-6/core");
-var import_fields43 = require("@keystone-6/core/fields");
-var OAuthToken = (0, import_core40.list)({
+var import_core41 = require("@keystone-6/core");
+var import_fields44 = require("@keystone-6/core/fields");
+var OAuthToken = (0, import_core41.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadApps({ session }) || permissions.canManageApps({ session }),
@@ -11293,7 +11352,7 @@ var OAuthToken = (0, import_core40.list)({
     }
   },
   fields: {
-    tokenType: (0, import_fields43.select)({
+    tokenType: (0, import_fields44.select)({
       options: [
         { label: "Authorization Code", value: "authorization_code" },
         { label: "Access Token", value: "access_token" },
@@ -11303,73 +11362,73 @@ var OAuthToken = (0, import_core40.list)({
         isRequired: true
       }
     }),
-    token: (0, import_fields43.text)({
+    token: (0, import_fields44.text)({
       validation: {
         isRequired: true
       },
       isIndexed: "unique"
     }),
-    clientId: (0, import_fields43.text)({
+    clientId: (0, import_fields44.text)({
       validation: {
         isRequired: true
       },
       isIndexed: true
     }),
-    user: (0, import_fields43.relationship)({
+    user: (0, import_fields44.relationship)({
       ref: "User",
       ui: {
         description: "The user who authorized this token"
       }
     }),
-    scopes: (0, import_fields43.json)({
+    scopes: (0, import_fields44.json)({
       defaultValue: [],
       ui: {
         description: "Array of granted scopes"
       }
     }),
-    redirectUri: (0, import_fields43.text)({
+    redirectUri: (0, import_fields44.text)({
       ui: {
         description: "The redirect URI used during authorization"
       }
     }),
-    expiresAt: (0, import_fields43.timestamp)({
+    expiresAt: (0, import_fields44.timestamp)({
       ui: {
         description: "When this token expires"
       }
     }),
-    isRevoked: (0, import_fields43.select)({
+    isRevoked: (0, import_fields44.select)({
       options: [
         { label: "Active", value: "false" },
         { label: "Revoked", value: "true" }
       ],
       defaultValue: "false"
     }),
-    authorizationCode: (0, import_fields43.text)({
+    authorizationCode: (0, import_fields44.text)({
       ui: {
         description: "The authorization code that was exchanged for this token (for access tokens)"
       }
     }),
-    refreshToken: (0, import_fields43.text)({
+    refreshToken: (0, import_fields44.text)({
       ui: {
         description: "Associated refresh token (for access tokens)"
       }
     }),
-    accessToken: (0, import_fields43.text)({
+    accessToken: (0, import_fields44.text)({
       ui: {
         description: "Associated access token (for refresh tokens)"
       }
     }),
-    state: (0, import_fields43.text)({
+    state: (0, import_fields44.text)({
       ui: {
         description: "OAuth state parameter for CSRF protection"
       }
     }),
-    codeChallenge: (0, import_fields43.text)({
+    codeChallenge: (0, import_fields44.text)({
       ui: {
         description: "PKCE code challenge"
       }
     }),
-    codeChallengeMethod: (0, import_fields43.select)({
+    codeChallengeMethod: (0, import_fields44.select)({
       options: [
         { label: "Plain", value: "plain" },
         { label: "SHA256", value: "S256" }
@@ -11400,15 +11459,15 @@ var OAuthToken = (0, import_core40.list)({
 });
 
 // features/keystone/models/Order.ts
-var import_core41 = require("@keystone-6/core");
-var import_fields44 = require("@keystone-6/core/fields");
+var import_core42 = require("@keystone-6/core");
+var import_fields45 = require("@keystone-6/core/fields");
 var formatCurrency3 = (amount, currencyCode) => {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: currencyCode
   }).format(amount);
 };
-var Order = (0, import_core41.list)({
+var Order = (0, import_core42.list)({
   access: {
     operation: {
       query: permissions.canManageOrders,
@@ -11472,7 +11531,7 @@ var Order = (0, import_core41.list)({
     }
   },
   fields: {
-    status: (0, import_fields44.select)({
+    status: (0, import_fields45.select)({
       type: "enum",
       options: [
         {
@@ -11520,50 +11579,50 @@ var Order = (0, import_core41.list)({
         }
       }
     }),
-    displayId: (0, import_fields44.integer)({
+    displayId: (0, import_fields45.integer)({
       validation: {
         isRequired: true
       }
     }),
-    email: (0, import_fields44.text)({
+    email: (0, import_fields45.text)({
       validation: {
         isRequired: true
       }
     }),
-    taxRate: (0, import_fields44.float)(),
-    canceledAt: (0, import_fields44.timestamp)(),
-    metadata: (0, import_fields44.json)(),
-    idempotencyKey: (0, import_fields44.text)(),
-    noNotification: (0, import_fields44.checkbox)(),
-    externalId: (0, import_fields44.text)(),
-    shippingAddress: (0, import_fields44.relationship)({
+    taxRate: (0, import_fields45.float)(),
+    canceledAt: (0, import_fields45.timestamp)(),
+    metadata: (0, import_fields45.json)(),
+    idempotencyKey: (0, import_fields45.text)(),
+    noNotification: (0, import_fields45.checkbox)(),
+    externalId: (0, import_fields45.text)(),
+    shippingAddress: (0, import_fields45.relationship)({
       ref: "Address.ordersUsingAsShippingAddress",
       many: false
     }),
-    billingAddress: (0, import_fields44.relationship)({
+    billingAddress: (0, import_fields45.relationship)({
       ref: "Address.ordersUsingAsBillingAddress",
       many: false
     }),
-    currency: (0, import_fields44.relationship)({
+    currency: (0, import_fields45.relationship)({
       ref: "Currency.orders"
     }),
-    draftOrder: (0, import_fields44.relationship)({
+    draftOrder: (0, import_fields45.relationship)({
       ref: "DraftOrder.order"
     }),
-    cart: (0, import_fields44.relationship)({
+    cart: (0, import_fields45.relationship)({
       ref: "Cart.order"
     }),
-    user: (0, import_fields44.relationship)({
+    user: (0, import_fields45.relationship)({
       ref: "User.orders"
     }),
-    region: (0, import_fields44.relationship)({
+    region: (0, import_fields45.relationship)({
       ref: "Region.orders"
     }),
-    claimOrders: (0, import_fields44.relationship)({
+    claimOrders: (0, import_fields45.relationship)({
       ref: "ClaimOrder.order",
       many: true
     }),
-    fulfillments: (0, import_fields44.relationship)({
+    fulfillments: (0, import_fields45.relationship)({
       ref: "Fulfillment.order",
       many: true,
       hooks: {
@@ -11602,23 +11661,23 @@ var Order = (0, import_core41.list)({
         }
       }
     }),
-    giftCards: (0, import_fields44.relationship)({
+    giftCards: (0, import_fields45.relationship)({
       ref: "GiftCard.order",
       many: true
     }),
-    giftCardTransactions: (0, import_fields44.relationship)({
+    giftCardTransactions: (0, import_fields45.relationship)({
       ref: "GiftCardTransaction.order",
       many: true
     }),
-    lineItems: (0, import_fields44.relationship)({
+    lineItems: (0, import_fields45.relationship)({
       ref: "OrderLineItem.order",
       many: true
     }),
-    discounts: (0, import_fields44.relationship)({
+    discounts: (0, import_fields45.relationship)({
       ref: "Discount.orders",
       many: true
     }),
-    payments: (0, import_fields44.relationship)({
+    payments: (0, import_fields45.relationship)({
       ref: "Payment.order",
       many: true,
       hooks: {
@@ -11649,7 +11708,7 @@ var Order = (0, import_core41.list)({
         }
       }
     }),
-    returns: (0, import_fields44.relationship)({
+    returns: (0, import_fields45.relationship)({
       ref: "Return.order",
       many: true,
       hooks: {
@@ -11671,24 +11730,24 @@ var Order = (0, import_core41.list)({
         }
       }
     }),
-    shippingMethods: (0, import_fields44.relationship)({
+    shippingMethods: (0, import_fields45.relationship)({
       ref: "ShippingMethod.order",
       many: true
     }),
-    swaps: (0, import_fields44.relationship)({
+    swaps: (0, import_fields45.relationship)({
       ref: "Swap.order",
       many: true
     }),
     // Account relationship for Openship integration
-    account: (0, import_fields44.relationship)({
+    account: (0, import_fields45.relationship)({
       ref: "Account.orders",
       many: false
     }),
-    accountLineItems: (0, import_fields44.relationship)({
+    accountLineItems: (0, import_fields45.relationship)({
       ref: "AccountLineItem.order",
       many: true
     }),
-    secretKey: (0, import_fields44.text)({
+    secretKey: (0, import_fields45.text)({
       hooks: {
         resolveInput: ({ operation }) => {
           if (operation === "create") {
@@ -11699,13 +11758,13 @@ var Order = (0, import_core41.list)({
         }
       }
     }),
-    ...(0, import_core41.group)({
+    ...(0, import_core42.group)({
       label: "Virtual Fields",
       description: "Calculated fields for order display and totals",
       fields: {
-        subtotal: (0, import_fields44.virtual)({
-          field: import_core41.graphql.field({
-            type: import_core41.graphql.String,
+        subtotal: (0, import_fields45.virtual)({
+          field: import_core42.graphql.field({
+            type: import_core42.graphql.String,
             async resolve(item, args, context) {
               const sudoContext = context.sudo();
               const order = await sudoContext.query.Order.findOne({
@@ -11746,9 +11805,9 @@ var Order = (0, import_core41.list)({
             }
           })
         }),
-        shipping: (0, import_fields44.virtual)({
-          field: import_core41.graphql.field({
-            type: import_core41.graphql.String,
+        shipping: (0, import_fields45.virtual)({
+          field: import_core42.graphql.field({
+            type: import_core42.graphql.String,
             async resolve(item, args, context) {
               const sudoContext = context.sudo();
               const order = await sudoContext.query.Order.findOne({
@@ -11776,9 +11835,9 @@ var Order = (0, import_core41.list)({
             }
           })
         }),
-        discount: (0, import_fields44.virtual)({
-          field: import_core41.graphql.field({
-            type: import_core41.graphql.String,
+        discount: (0, import_fields45.virtual)({
+          field: import_core42.graphql.field({
+            type: import_core42.graphql.String,
             async resolve(item, args, context) {
               const sudoContext = context.sudo();
               const order = await sudoContext.query.Order.findOne({
@@ -11847,9 +11906,9 @@ var Order = (0, import_core41.list)({
             }
           })
         }),
-        tax: (0, import_fields44.virtual)({
-          field: import_core41.graphql.field({
-            type: import_core41.graphql.String,
+        tax: (0, import_fields45.virtual)({
+          field: import_core42.graphql.field({
+            type: import_core42.graphql.String,
             async resolve(item, args, context) {
               const sudoContext = context.sudo();
               const order = await sudoContext.query.Order.findOne({
@@ -11910,9 +11969,9 @@ var Order = (0, import_core41.list)({
             }
           })
         }),
-        total: (0, import_fields44.virtual)({
-          field: import_core41.graphql.field({
-            type: import_core41.graphql.String,
+        total: (0, import_fields45.virtual)({
+          field: import_core42.graphql.field({
+            type: import_core42.graphql.String,
             async resolve(item, args, context) {
               const sudoContext = context.sudo();
               const order = await sudoContext.query.Order.findOne({
@@ -11987,9 +12046,9 @@ var Order = (0, import_core41.list)({
             }
           })
         }),
-        rawTotal: (0, import_fields44.virtual)({
-          field: import_core41.graphql.field({
-            type: import_core41.graphql.Int,
+        rawTotal: (0, import_fields45.virtual)({
+          field: import_core42.graphql.field({
+            type: import_core42.graphql.Int,
             async resolve(item, args, context) {
               const sudoContext = context.sudo();
               const order = await sudoContext.query.Order.findOne({
@@ -12061,9 +12120,9 @@ var Order = (0, import_core41.list)({
             }
           })
         }),
-        fulfillmentDetails: (0, import_fields44.virtual)({
-          field: import_core41.graphql.field({
-            type: import_core41.graphql.JSON,
+        fulfillmentDetails: (0, import_fields45.virtual)({
+          field: import_core42.graphql.field({
+            type: import_core42.graphql.JSON,
             async resolve(item, args, context) {
               const order = await context.sudo().query.Order.findOne({
                 where: { id: item.id },
@@ -12128,9 +12187,9 @@ var Order = (0, import_core41.list)({
             }
           })
         }),
-        unfulfilled: (0, import_fields44.virtual)({
-          field: import_core41.graphql.field({
-            type: import_core41.graphql.JSON,
+        unfulfilled: (0, import_fields45.virtual)({
+          field: import_core42.graphql.field({
+            type: import_core42.graphql.JSON,
             async resolve(item, args, context) {
               const order = await context.sudo().query.Order.findOne({
                 where: { id: item.id },
@@ -12192,9 +12251,9 @@ var Order = (0, import_core41.list)({
             }
           })
         }),
-        fulfillmentStatus: (0, import_fields44.virtual)({
-          field: import_core41.graphql.field({
-            type: import_core41.graphql.JSON,
+        fulfillmentStatus: (0, import_fields45.virtual)({
+          field: import_core42.graphql.field({
+            type: import_core42.graphql.JSON,
             async resolve(item, args, context) {
               const order = await context.sudo().query.Order.findOne({
                 where: { id: item.id },
@@ -12234,9 +12293,9 @@ var Order = (0, import_core41.list)({
             }
           })
         }),
-        paymentDetails: (0, import_fields44.virtual)({
-          field: import_core41.graphql.field({
-            type: import_core41.graphql.JSON,
+        paymentDetails: (0, import_fields45.virtual)({
+          field: import_core42.graphql.field({
+            type: import_core42.graphql.JSON,
             async resolve(item, args, context) {
               const order = await context.sudo().query.Order.findOne({
                 where: { id: item.id },
@@ -12278,9 +12337,9 @@ var Order = (0, import_core41.list)({
             }
           })
         }),
-        totalPaid: (0, import_fields44.virtual)({
-          field: import_core41.graphql.field({
-            type: import_core41.graphql.Int,
+        totalPaid: (0, import_fields45.virtual)({
+          field: import_core42.graphql.field({
+            type: import_core42.graphql.Int,
             async resolve(item, args, context) {
               const order = await context.sudo().query.Order.findOne({
                 where: { id: item.id },
@@ -12319,9 +12378,9 @@ var Order = (0, import_core41.list)({
             }
           })
         }),
-        formattedTotalPaid: (0, import_fields44.virtual)({
-          field: import_core41.graphql.field({
-            type: import_core41.graphql.String,
+        formattedTotalPaid: (0, import_fields45.virtual)({
+          field: import_core42.graphql.field({
+            type: import_core42.graphql.String,
             async resolve(item, args, context) {
               const order = await context.sudo().query.Order.findOne({
                 where: { id: item.id },
@@ -12367,14 +12426,14 @@ var Order = (0, import_core41.list)({
         })
       }
     }),
-    events: (0, import_fields44.relationship)({
+    events: (0, import_fields45.relationship)({
       ref: "OrderEvent.order",
       many: true
     }),
-    note: (0, import_fields44.text)({
+    note: (0, import_fields45.text)({
       label: "Note"
     }),
-    shippingLabels: (0, import_fields44.relationship)({
+    shippingLabels: (0, import_fields45.relationship)({
       ref: "ShippingLabel.order",
       many: true
     }),
@@ -12383,15 +12442,15 @@ var Order = (0, import_core41.list)({
 });
 
 // features/keystone/models/OrderEvent.ts
-var import_core42 = require("@keystone-6/core");
-var import_fields45 = require("@keystone-6/core/fields");
-var OrderEvent = (0, import_core42.list)({
+var import_core43 = require("@keystone-6/core");
+var import_fields46 = require("@keystone-6/core/fields");
+var OrderEvent = (0, import_core43.list)({
   fields: {
-    order: (0, import_fields45.relationship)({
+    order: (0, import_fields46.relationship)({
       ref: "Order.events",
       many: false
     }),
-    user: (0, import_fields45.relationship)({
+    user: (0, import_fields46.relationship)({
       ref: "User.orderEvents",
       many: false,
       hooks: {
@@ -12403,7 +12462,7 @@ var OrderEvent = (0, import_core42.list)({
         }
       }
     }),
-    type: (0, import_fields45.select)({
+    type: (0, import_fields46.select)({
       type: "enum",
       options: [
         { label: "Order Placed", value: "ORDER_PLACED" },
@@ -12420,13 +12479,13 @@ var OrderEvent = (0, import_core42.list)({
       validation: { isRequired: true },
       defaultValue: "STATUS_CHANGE"
     }),
-    data: (0, import_fields45.json)({
+    data: (0, import_fields46.json)({
       defaultValue: {}
     }),
-    time: (0, import_fields45.timestamp)({
+    time: (0, import_fields46.timestamp)({
       defaultValue: { kind: "now" }
     }),
-    createdBy: (0, import_fields45.relationship)({
+    createdBy: (0, import_fields46.relationship)({
       ref: "User",
       many: false,
       ui: {
@@ -12461,9 +12520,9 @@ var OrderEvent = (0, import_core42.list)({
 });
 
 // features/keystone/models/OrderLineItem.ts
-var import_core43 = require("@keystone-6/core");
-var import_fields46 = require("@keystone-6/core/fields");
 var import_core44 = require("@keystone-6/core");
+var import_fields47 = require("@keystone-6/core/fields");
+var import_core45 = require("@keystone-6/core");
 var isS3SignedUrl = (url) => {
   try {
     const parsedUrl = new URL(url);
@@ -12494,7 +12553,7 @@ var checkUrlIsAccessible = async (url) => {
     return false;
   }
 };
-var OrderLineItem = (0, import_core43.list)({
+var OrderLineItem = (0, import_core44.list)({
   access: {
     operation: {
       query: permissions.canManageOrders,
@@ -12504,16 +12563,16 @@ var OrderLineItem = (0, import_core43.list)({
     }
   },
   fields: {
-    quantity: (0, import_fields46.integer)({
+    quantity: (0, import_fields47.integer)({
       validation: { isRequired: true }
     }),
-    title: (0, import_fields46.text)({
+    title: (0, import_fields47.text)({
       validation: { isRequired: true }
     }),
-    sku: (0, import_fields46.text)(),
-    thumbnail: (0, import_fields46.virtual)({
-      field: import_core44.graphql.field({
-        type: import_core44.graphql.String,
+    sku: (0, import_fields47.text)(),
+    thumbnail: (0, import_fields47.virtual)({
+      field: import_core45.graphql.field({
+        type: import_core45.graphql.String,
         async resolve(item, args, context) {
           const sudoContext = context.sudo();
           if (item.productData?.thumbnail) {
@@ -12558,32 +12617,32 @@ var OrderLineItem = (0, import_core43.list)({
         }
       })
     }),
-    metadata: (0, import_fields46.json)(),
-    productData: (0, import_fields46.json)({
+    metadata: (0, import_fields47.json)(),
+    productData: (0, import_fields47.json)({
       description: "Snapshot of product data at time of order"
     }),
-    variantData: (0, import_fields46.json)({
+    variantData: (0, import_fields47.json)({
       description: "Snapshot of variant data at time of order"
     }),
     // Formatted values for display
-    variantTitle: (0, import_fields46.text)(),
-    formattedUnitPrice: (0, import_fields46.text)(),
-    formattedTotal: (0, import_fields46.text)(),
-    order: (0, import_fields46.relationship)({
+    variantTitle: (0, import_fields47.text)(),
+    formattedUnitPrice: (0, import_fields47.text)(),
+    formattedTotal: (0, import_fields47.text)(),
+    order: (0, import_fields47.relationship)({
       ref: "Order.lineItems"
     }),
-    productVariant: (0, import_fields46.relationship)({
+    productVariant: (0, import_fields47.relationship)({
       ref: "ProductVariant",
       description: "Optional reference to product variant (may be deleted)"
     }),
-    moneyAmount: (0, import_fields46.relationship)({
+    moneyAmount: (0, import_fields47.relationship)({
       ref: "OrderMoneyAmount.orderLineItem"
     }),
-    originalLineItem: (0, import_fields46.relationship)({
+    originalLineItem: (0, import_fields47.relationship)({
       ref: "LineItem",
       description: "Reference to the original cart line item"
     }),
-    fulfillmentItems: (0, import_fields46.relationship)({
+    fulfillmentItems: (0, import_fields47.relationship)({
       ref: "FulfillmentItem.lineItem",
       many: true
     }),
@@ -12592,9 +12651,9 @@ var OrderLineItem = (0, import_core43.list)({
 });
 
 // features/keystone/models/OrderMoneyAmount.ts
-var import_core45 = require("@keystone-6/core");
-var import_fields47 = require("@keystone-6/core/fields");
-var OrderMoneyAmount = (0, import_core45.list)({
+var import_core46 = require("@keystone-6/core");
+var import_fields48 = require("@keystone-6/core/fields");
+var OrderMoneyAmount = (0, import_core46.list)({
   access: {
     operation: {
       query: permissions.canManageOrders,
@@ -12604,23 +12663,23 @@ var OrderMoneyAmount = (0, import_core45.list)({
     }
   },
   fields: {
-    amount: (0, import_fields47.integer)({
+    amount: (0, import_fields48.integer)({
       validation: { isRequired: true }
     }),
-    originalAmount: (0, import_fields47.integer)({
+    originalAmount: (0, import_fields48.integer)({
       validation: { isRequired: true }
     }),
-    priceData: (0, import_fields47.json)({
+    priceData: (0, import_fields48.json)({
       description: "Snapshot of complete price data including rules, lists, etc."
     }),
-    metadata: (0, import_fields47.json)(),
-    orderLineItem: (0, import_fields47.relationship)({
+    metadata: (0, import_fields48.json)(),
+    orderLineItem: (0, import_fields48.relationship)({
       ref: "OrderLineItem.moneyAmount"
     }),
-    currency: (0, import_fields47.relationship)({
+    currency: (0, import_fields48.relationship)({
       ref: "Currency"
     }),
-    region: (0, import_fields47.relationship)({
+    region: (0, import_fields48.relationship)({
       ref: "Region"
     }),
     ...trackingFields
@@ -12628,10 +12687,10 @@ var OrderMoneyAmount = (0, import_core45.list)({
 });
 
 // features/keystone/models/Payment.ts
-var import_core46 = require("@keystone-6/core");
-var import_fields48 = require("@keystone-6/core/fields");
 var import_core47 = require("@keystone-6/core");
-var Payment = (0, import_core46.list)({
+var import_fields49 = require("@keystone-6/core/fields");
+var import_core48 = require("@keystone-6/core");
+var Payment = (0, import_core47.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadPayments({ session }) || permissions.canManagePayments({ session }),
@@ -12641,7 +12700,7 @@ var Payment = (0, import_core46.list)({
     }
   },
   fields: {
-    status: (0, import_fields48.select)({
+    status: (0, import_fields49.select)({
       type: "enum",
       options: [
         { label: "Pending", value: "pending" },
@@ -12707,56 +12766,56 @@ var Payment = (0, import_core46.list)({
         }
       }
     }),
-    amount: (0, import_fields48.integer)({
+    amount: (0, import_fields49.integer)({
       validation: {
         isRequired: true
       }
     }),
-    currencyCode: (0, import_fields48.text)({
+    currencyCode: (0, import_fields49.text)({
       validation: {
         isRequired: true
       }
     }),
-    amountRefunded: (0, import_fields48.integer)({
+    amountRefunded: (0, import_fields49.integer)({
       defaultValue: 0,
       validation: {
         isRequired: true
       }
     }),
-    data: (0, import_fields48.json)(),
-    capturedAt: (0, import_fields48.timestamp)(),
-    canceledAt: (0, import_fields48.timestamp)(),
-    metadata: (0, import_fields48.json)(),
-    idempotencyKey: (0, import_fields48.text)(),
-    cart: (0, import_fields48.relationship)({
+    data: (0, import_fields49.json)(),
+    capturedAt: (0, import_fields49.timestamp)(),
+    canceledAt: (0, import_fields49.timestamp)(),
+    metadata: (0, import_fields49.json)(),
+    idempotencyKey: (0, import_fields49.text)(),
+    cart: (0, import_fields49.relationship)({
       ref: "Cart.payment"
     }),
-    paymentCollection: (0, import_fields48.relationship)({
+    paymentCollection: (0, import_fields49.relationship)({
       ref: "PaymentCollection.payments"
     }),
-    swap: (0, import_fields48.relationship)({
+    swap: (0, import_fields49.relationship)({
       ref: "Swap.payment"
     }),
-    currency: (0, import_fields48.relationship)({
+    currency: (0, import_fields49.relationship)({
       ref: "Currency.payments"
     }),
-    order: (0, import_fields48.relationship)({
+    order: (0, import_fields49.relationship)({
       ref: "Order.payments"
     }),
-    captures: (0, import_fields48.relationship)({
+    captures: (0, import_fields49.relationship)({
       ref: "Capture.payment",
       many: true
     }),
-    refunds: (0, import_fields48.relationship)({
+    refunds: (0, import_fields49.relationship)({
       ref: "Refund.payment",
       many: true
     }),
-    user: (0, import_fields48.relationship)({
+    user: (0, import_fields49.relationship)({
       ref: "User.payments"
     }),
-    paymentLink: (0, import_fields48.virtual)({
-      field: import_core47.graphql.field({
-        type: import_core47.graphql.String,
+    paymentLink: (0, import_fields49.virtual)({
+      field: import_core48.graphql.field({
+        type: import_core48.graphql.String,
         resolve(item) {
           if (!item.data) return null;
           if (item.data.provider_id?.startsWith("pp_stripe_")) {
@@ -12780,9 +12839,9 @@ var Payment = (0, import_core46.list)({
 });
 
 // features/keystone/models/PaymentCollection.ts
-var import_core48 = require("@keystone-6/core");
-var import_fields49 = require("@keystone-6/core/fields");
-var PaymentCollection = (0, import_core48.list)({
+var import_core49 = require("@keystone-6/core");
+var import_fields50 = require("@keystone-6/core/fields");
+var PaymentCollection = (0, import_core49.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadPayments({ session }) || permissions.canManagePayments({ session }),
@@ -12792,7 +12851,7 @@ var PaymentCollection = (0, import_core48.list)({
     }
   },
   fields: {
-    description: (0, import_fields49.select)({
+    description: (0, import_fields50.select)({
       type: "enum",
       options: [
         { label: "Default", value: "default" },
@@ -12800,28 +12859,28 @@ var PaymentCollection = (0, import_core48.list)({
       ],
       defaultValue: "default"
     }),
-    amount: (0, import_fields49.integer)({
+    amount: (0, import_fields50.integer)({
       validation: { isRequired: true }
     }),
-    authorizedAmount: (0, import_fields49.integer)({
+    authorizedAmount: (0, import_fields50.integer)({
       defaultValue: 0
     }),
-    refundedAmount: (0, import_fields49.integer)({
+    refundedAmount: (0, import_fields50.integer)({
       defaultValue: 0
     }),
-    metadata: (0, import_fields49.json)(),
-    paymentSessions: (0, import_fields49.relationship)({
+    metadata: (0, import_fields50.json)(),
+    paymentSessions: (0, import_fields50.relationship)({
       ref: "PaymentSession.paymentCollection",
       many: true
     }),
-    payments: (0, import_fields49.relationship)({
+    payments: (0, import_fields50.relationship)({
       ref: "Payment.paymentCollection",
       many: true
     }),
-    cart: (0, import_fields49.relationship)({
+    cart: (0, import_fields50.relationship)({
       ref: "Cart.paymentCollection"
     }),
-    invoice: (0, import_fields49.relationship)({
+    invoice: (0, import_fields50.relationship)({
       ref: "Invoice.paymentCollection"
     }),
     ...trackingFields
@@ -12829,9 +12888,9 @@ var PaymentCollection = (0, import_core48.list)({
 });
 
 // features/keystone/models/PaymentProvider.ts
-var import_core49 = require("@keystone-6/core");
-var import_fields50 = require("@keystone-6/core/fields");
-var PaymentProvider = (0, import_core49.list)({
+var import_core50 = require("@keystone-6/core");
+var import_fields51 = require("@keystone-6/core/fields");
+var PaymentProvider = (0, import_core50.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadPayments({ session }) || permissions.canManagePayments({ session }),
@@ -12841,10 +12900,10 @@ var PaymentProvider = (0, import_core49.list)({
     }
   },
   fields: {
-    name: (0, import_fields50.text)({
+    name: (0, import_fields51.text)({
       validation: { isRequired: true }
     }),
-    code: (0, import_fields50.text)({
+    code: (0, import_fields51.text)({
       isIndexed: "unique",
       validation: {
         isRequired: true,
@@ -12854,57 +12913,57 @@ var PaymentProvider = (0, import_core49.list)({
         }
       }
     }),
-    isInstalled: (0, import_fields50.checkbox)({
+    isInstalled: (0, import_fields51.checkbox)({
       defaultValue: true
     }),
-    credentials: (0, import_fields50.json)({
+    credentials: (0, import_fields51.json)({
       defaultValue: {}
     }),
-    metadata: (0, import_fields50.json)({
+    metadata: (0, import_fields51.json)({
       defaultValue: {}
     }),
     // Adapter function fields
-    createPaymentFunction: (0, import_fields50.text)({
+    createPaymentFunction: (0, import_fields51.text)({
       validation: { isRequired: true },
       ui: {
         description: "Name of the adapter function to create payments"
       }
     }),
-    capturePaymentFunction: (0, import_fields50.text)({
+    capturePaymentFunction: (0, import_fields51.text)({
       validation: { isRequired: true },
       ui: {
         description: "Name of the adapter function to capture payments"
       }
     }),
-    refundPaymentFunction: (0, import_fields50.text)({
+    refundPaymentFunction: (0, import_fields51.text)({
       validation: { isRequired: true },
       ui: {
         description: "Name of the adapter function to refund payments"
       }
     }),
-    getPaymentStatusFunction: (0, import_fields50.text)({
+    getPaymentStatusFunction: (0, import_fields51.text)({
       validation: { isRequired: true },
       ui: {
         description: "Name of the adapter function to check payment status"
       }
     }),
-    generatePaymentLinkFunction: (0, import_fields50.text)({
+    generatePaymentLinkFunction: (0, import_fields51.text)({
       validation: { isRequired: true },
       ui: {
         description: "Name of the adapter function to generate payment dashboard links"
       }
     }),
-    handleWebhookFunction: (0, import_fields50.text)({
+    handleWebhookFunction: (0, import_fields51.text)({
       validation: { isRequired: true },
       ui: {
         description: "Name of the adapter function to handle provider webhooks"
       }
     }),
-    regions: (0, import_fields50.relationship)({
+    regions: (0, import_fields51.relationship)({
       ref: "Region.paymentProviders",
       many: true
     }),
-    sessions: (0, import_fields50.relationship)({
+    sessions: (0, import_fields51.relationship)({
       ref: "PaymentSession.paymentProvider",
       many: true
     }),
@@ -12913,10 +12972,10 @@ var PaymentProvider = (0, import_core49.list)({
 });
 
 // features/keystone/models/PaymentSession.ts
-var import_core50 = require("@keystone-6/core");
-var import_fields51 = require("@keystone-6/core/fields");
 var import_core51 = require("@keystone-6/core");
-var PaymentSession = (0, import_core50.list)({
+var import_fields52 = require("@keystone-6/core/fields");
+var import_core52 = require("@keystone-6/core");
+var PaymentSession = (0, import_core51.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadPayments({ session }) || permissions.canManagePayments({ session }),
@@ -12926,18 +12985,18 @@ var PaymentSession = (0, import_core50.list)({
     }
   },
   fields: {
-    isSelected: (0, import_fields51.checkbox)({
+    isSelected: (0, import_fields52.checkbox)({
       defaultValue: false
     }),
-    isInitiated: (0, import_fields51.checkbox)({
+    isInitiated: (0, import_fields52.checkbox)({
       defaultValue: false
     }),
-    amount: (0, import_fields51.integer)({
+    amount: (0, import_fields52.integer)({
       validation: { isRequired: true }
     }),
-    formattedAmount: (0, import_fields51.virtual)({
-      field: import_core51.graphql.field({
-        type: import_core51.graphql.String,
+    formattedAmount: (0, import_fields52.virtual)({
+      field: import_core52.graphql.field({
+        type: import_core52.graphql.String,
         async resolve(item, args, context) {
           const { paymentCollection } = await context.query.PaymentSession.findOne({
             where: { id: item.id },
@@ -12963,28 +13022,28 @@ var PaymentSession = (0, import_core50.list)({
         }
       })
     }),
-    data: (0, import_fields51.json)({
+    data: (0, import_fields52.json)({
       defaultValue: {}
     }),
-    idempotencyKey: (0, import_fields51.text)({
+    idempotencyKey: (0, import_fields52.text)({
       isIndexed: true
     }),
-    paymentCollection: (0, import_fields51.relationship)({
+    paymentCollection: (0, import_fields52.relationship)({
       ref: "PaymentCollection.paymentSessions"
     }),
-    paymentProvider: (0, import_fields51.relationship)({
+    paymentProvider: (0, import_fields52.relationship)({
       ref: "PaymentProvider.sessions",
       many: false
     }),
-    paymentAuthorizedAt: (0, import_fields51.timestamp)(),
+    paymentAuthorizedAt: (0, import_fields52.timestamp)(),
     ...trackingFields
   }
 });
 
 // features/keystone/models/PriceList.ts
-var import_core52 = require("@keystone-6/core");
-var import_fields52 = require("@keystone-6/core/fields");
-var PriceList = (0, import_core52.list)({
+var import_core53 = require("@keystone-6/core");
+var import_fields53 = require("@keystone-6/core/fields");
+var PriceList = (0, import_core53.list)({
   access: {
     operation: {
       // Allow public read access
@@ -12995,17 +13054,17 @@ var PriceList = (0, import_core52.list)({
     }
   },
   fields: {
-    name: (0, import_fields52.text)({
+    name: (0, import_fields53.text)({
       validation: {
         isRequired: true
       }
     }),
-    description: (0, import_fields52.text)({
+    description: (0, import_fields53.text)({
       validation: {
         isRequired: true
       }
     }),
-    type: (0, import_fields52.select)({
+    type: (0, import_fields53.select)({
       type: "enum",
       options: [
         {
@@ -13022,7 +13081,7 @@ var PriceList = (0, import_core52.list)({
         isRequired: true
       }
     }),
-    status: (0, import_fields52.select)({
+    status: (0, import_fields53.select)({
       type: "enum",
       options: [
         {
@@ -13039,13 +13098,13 @@ var PriceList = (0, import_core52.list)({
         isRequired: true
       }
     }),
-    startsAt: (0, import_fields52.timestamp)(),
-    endsAt: (0, import_fields52.timestamp)(),
-    moneyAmounts: (0, import_fields52.relationship)({
+    startsAt: (0, import_fields53.timestamp)(),
+    endsAt: (0, import_fields53.timestamp)(),
+    moneyAmounts: (0, import_fields53.relationship)({
       ref: "MoneyAmount.priceList",
       many: true
     }),
-    customerGroups: (0, import_fields52.relationship)({
+    customerGroups: (0, import_fields53.relationship)({
       ref: "CustomerGroup.priceLists",
       many: true
     }),
@@ -13054,9 +13113,9 @@ var PriceList = (0, import_core52.list)({
 });
 
 // features/keystone/models/PriceRule.ts
-var import_core53 = require("@keystone-6/core");
-var import_fields53 = require("@keystone-6/core/fields");
-var PriceRule = (0, import_core53.list)({
+var import_core54 = require("@keystone-6/core");
+var import_fields54 = require("@keystone-6/core/fields");
+var PriceRule = (0, import_core54.list)({
   access: {
     operation: {
       query: () => true,
@@ -13066,7 +13125,7 @@ var PriceRule = (0, import_core53.list)({
     }
   },
   fields: {
-    type: (0, import_fields53.select)({
+    type: (0, import_fields54.select)({
       type: "enum",
       options: [
         { label: "Fixed", value: "fixed" },
@@ -13074,20 +13133,20 @@ var PriceRule = (0, import_core53.list)({
       ],
       validation: { isRequired: true }
     }),
-    value: (0, import_fields53.float)({ validation: { isRequired: true } }),
-    priority: (0, import_fields53.integer)({ defaultValue: 0 }),
-    ruleAttribute: (0, import_fields53.text)({ validation: { isRequired: true } }),
-    ruleValue: (0, import_fields53.text)({ validation: { isRequired: true } }),
-    moneyAmounts: (0, import_fields53.relationship)({ ref: "MoneyAmount.priceRules", many: true }),
-    priceSet: (0, import_fields53.relationship)({ ref: "PriceSet.priceRules" }),
+    value: (0, import_fields54.float)({ validation: { isRequired: true } }),
+    priority: (0, import_fields54.integer)({ defaultValue: 0 }),
+    ruleAttribute: (0, import_fields54.text)({ validation: { isRequired: true } }),
+    ruleValue: (0, import_fields54.text)({ validation: { isRequired: true } }),
+    moneyAmounts: (0, import_fields54.relationship)({ ref: "MoneyAmount.priceRules", many: true }),
+    priceSet: (0, import_fields54.relationship)({ ref: "PriceSet.priceRules" }),
     ...trackingFields
   }
 });
 
 // features/keystone/models/PriceSet.ts
-var import_core54 = require("@keystone-6/core");
-var import_fields54 = require("@keystone-6/core/fields");
-var PriceSet = (0, import_core54.list)({
+var import_core55 = require("@keystone-6/core");
+var import_fields55 = require("@keystone-6/core/fields");
+var PriceSet = (0, import_core55.list)({
   access: {
     operation: {
       query: () => true,
@@ -13097,18 +13156,18 @@ var PriceSet = (0, import_core54.list)({
     }
   },
   fields: {
-    prices: (0, import_fields54.relationship)({ ref: "MoneyAmount.priceSet", many: true }),
-    priceRules: (0, import_fields54.relationship)({ ref: "PriceRule.priceSet", many: true }),
-    ruleTypes: (0, import_fields54.relationship)({ ref: "RuleType.priceSets", many: true }),
+    prices: (0, import_fields55.relationship)({ ref: "MoneyAmount.priceSet", many: true }),
+    priceRules: (0, import_fields55.relationship)({ ref: "PriceRule.priceSet", many: true }),
+    ruleTypes: (0, import_fields55.relationship)({ ref: "RuleType.priceSets", many: true }),
     ...trackingFields
   }
 });
 
 // features/keystone/models/Product.ts
-var import_core55 = require("@keystone-6/core");
-var import_fields55 = require("@keystone-6/core/fields");
+var import_core56 = require("@keystone-6/core");
+var import_fields56 = require("@keystone-6/core/fields");
 var import_fields_document = require("@keystone-6/fields-document");
-var Product = (0, import_core55.list)({
+var Product = (0, import_core56.list)({
   access: {
     operation: {
       query: () => true,
@@ -13130,7 +13189,7 @@ var Product = (0, import_core55.list)({
     }
   },
   fields: {
-    title: (0, import_fields55.text)({
+    title: (0, import_fields56.text)({
       validation: {
         isRequired: true
       }
@@ -13145,14 +13204,14 @@ var Product = (0, import_core55.list)({
         [2, 1]
       ]
     }),
-    handle: (0, import_fields55.text)({
+    handle: (0, import_fields56.text)({
       isIndexed: "unique"
     }),
-    subtitle: (0, import_fields55.text)(),
-    isGiftcard: (0, import_fields55.checkbox)(),
-    thumbnail: (0, import_fields55.virtual)({
-      field: import_core55.graphql.field({
-        type: import_core55.graphql.String,
+    subtitle: (0, import_fields56.text)(),
+    isGiftcard: (0, import_fields56.checkbox)(),
+    thumbnail: (0, import_fields56.virtual)({
+      field: import_core56.graphql.field({
+        type: import_core56.graphql.String,
         resolve: async (item, args, context) => {
           const product = await context.query.Product.findOne({
             where: { id: item.id },
@@ -13162,9 +13221,9 @@ var Product = (0, import_core55.list)({
         }
       })
     }),
-    dimensionsRange: (0, import_fields55.virtual)({
-      field: import_core55.graphql.field({
-        type: import_core55.graphql.JSON,
+    dimensionsRange: (0, import_fields56.virtual)({
+      field: import_core56.graphql.field({
+        type: import_core56.graphql.JSON,
         resolve: async (item, args, context) => {
           const product = await context.query.Product.findOne({
             where: { id: item.id },
@@ -13202,9 +13261,9 @@ var Product = (0, import_core55.list)({
         }
       })
     }),
-    defaultDimensions: (0, import_fields55.virtual)({
-      field: import_core55.graphql.field({
-        type: import_core55.graphql.JSON,
+    defaultDimensions: (0, import_fields56.virtual)({
+      field: import_core56.graphql.field({
+        type: import_core56.graphql.JSON,
         resolve: async (item, args, context) => {
           const product = await context.query.Product.findOne({
             where: { id: item.id },
@@ -13230,11 +13289,11 @@ var Product = (0, import_core55.list)({
         }
       })
     }),
-    metadata: (0, import_fields55.json)(),
-    discountable: (0, import_fields55.checkbox)({
+    metadata: (0, import_fields56.json)(),
+    discountable: (0, import_fields56.checkbox)({
       defaultValue: true
     }),
-    status: (0, import_fields55.select)({
+    status: (0, import_fields56.select)({
       type: "enum",
       options: [
         {
@@ -13259,30 +13318,30 @@ var Product = (0, import_core55.list)({
         isRequired: true
       }
     }),
-    externalId: (0, import_fields55.text)(),
-    productCollections: (0, import_fields55.relationship)({
+    externalId: (0, import_fields56.text)(),
+    productCollections: (0, import_fields56.relationship)({
       ref: "ProductCollection.products",
       many: true
     }),
-    productCategories: (0, import_fields55.relationship)({
+    productCategories: (0, import_fields56.relationship)({
       ref: "ProductCategory.products",
       many: true
     }),
-    shippingProfile: (0, import_fields55.relationship)({
+    shippingProfile: (0, import_fields56.relationship)({
       ref: "ShippingProfile.products"
     }),
-    productType: (0, import_fields55.relationship)({
+    productType: (0, import_fields56.relationship)({
       ref: "ProductType.products"
     }),
-    discountConditions: (0, import_fields55.relationship)({
+    discountConditions: (0, import_fields56.relationship)({
       ref: "DiscountCondition.products",
       many: true
     }),
-    discountRules: (0, import_fields55.relationship)({
+    discountRules: (0, import_fields56.relationship)({
       ref: "DiscountRule.products",
       many: true
     }),
-    productImages: (0, import_fields55.relationship)({
+    productImages: (0, import_fields56.relationship)({
       ref: "ProductImage.products",
       many: true,
       ui: {
@@ -13295,19 +13354,19 @@ var Product = (0, import_core55.list)({
         linkToItem: false
       }
     }),
-    productOptions: (0, import_fields55.relationship)({
+    productOptions: (0, import_fields56.relationship)({
       ref: "ProductOption.product",
       many: true
     }),
-    productTags: (0, import_fields55.relationship)({
+    productTags: (0, import_fields56.relationship)({
       ref: "ProductTag.products",
       many: true
     }),
-    taxRates: (0, import_fields55.relationship)({
+    taxRates: (0, import_fields56.relationship)({
       ref: "TaxRate.products",
       many: true
     }),
-    productVariants: (0, import_fields55.relationship)({
+    productVariants: (0, import_fields56.relationship)({
       ref: "ProductVariant.product",
       many: true
     }),
@@ -13342,9 +13401,9 @@ var Product = (0, import_core55.list)({
 });
 
 // features/keystone/models/ProductCategory.ts
-var import_core56 = require("@keystone-6/core");
-var import_fields56 = require("@keystone-6/core/fields");
-var ProductCategory = (0, import_core56.list)({
+var import_core57 = require("@keystone-6/core");
+var import_fields57 = require("@keystone-6/core/fields");
+var ProductCategory = (0, import_core57.list)({
   access: {
     operation: {
       query: () => true,
@@ -13366,37 +13425,37 @@ var ProductCategory = (0, import_core56.list)({
     }
   },
   fields: {
-    title: (0, import_fields56.text)({
+    title: (0, import_fields57.text)({
       validation: {
         isRequired: true
       }
     }),
-    handle: (0, import_fields56.text)({
+    handle: (0, import_fields57.text)({
       isIndexed: "unique",
       validation: {
         isRequired: true
       }
     }),
-    metadata: (0, import_fields56.json)(),
-    isInternal: (0, import_fields56.checkbox)({
+    metadata: (0, import_fields57.json)(),
+    isInternal: (0, import_fields57.checkbox)({
       defaultValue: false
     }),
-    isActive: (0, import_fields56.checkbox)({
+    isActive: (0, import_fields57.checkbox)({
       defaultValue: true
     }),
-    discountConditions: (0, import_fields56.relationship)({
+    discountConditions: (0, import_fields57.relationship)({
       ref: "DiscountCondition.productCategories",
       many: true
     }),
-    products: (0, import_fields56.relationship)({
+    products: (0, import_fields57.relationship)({
       ref: "Product.productCategories",
       many: true
     }),
-    parentCategory: (0, import_fields56.relationship)({
+    parentCategory: (0, import_fields57.relationship)({
       ref: "ProductCategory.categoryChildren",
       many: false
     }),
-    categoryChildren: (0, import_fields56.relationship)({
+    categoryChildren: (0, import_fields57.relationship)({
       ref: "ProductCategory.parentCategory",
       many: true
     }),
@@ -13420,9 +13479,9 @@ var ProductCategory = (0, import_core56.list)({
 });
 
 // features/keystone/models/ProductCollection.ts
-var import_core57 = require("@keystone-6/core");
-var import_fields57 = require("@keystone-6/core/fields");
-var ProductCollection = (0, import_core57.list)({
+var import_core58 = require("@keystone-6/core");
+var import_fields58 = require("@keystone-6/core/fields");
+var ProductCollection = (0, import_core58.list)({
   access: {
     operation: {
       // Allow public read access
@@ -13433,23 +13492,23 @@ var ProductCollection = (0, import_core57.list)({
     }
   },
   fields: {
-    title: (0, import_fields57.text)({
+    title: (0, import_fields58.text)({
       validation: {
         isRequired: true
       }
     }),
-    handle: (0, import_fields57.text)({
+    handle: (0, import_fields58.text)({
       isIndexed: "unique",
       validation: {
         isRequired: true
       }
     }),
-    metadata: (0, import_fields57.json)(),
-    discountConditions: (0, import_fields57.relationship)({
+    metadata: (0, import_fields58.json)(),
+    discountConditions: (0, import_fields58.relationship)({
       ref: "DiscountCondition.productCollections",
       many: true
     }),
-    products: (0, import_fields57.relationship)({
+    products: (0, import_fields58.relationship)({
       ref: "Product.productCollections",
       many: true
     }),
@@ -13473,9 +13532,9 @@ var ProductCollection = (0, import_core57.list)({
 });
 
 // features/keystone/models/ProductImage.ts
-var import_core58 = require("@keystone-6/core");
-var import_fields58 = require("@keystone-6/core/fields");
-var ProductImage = (0, import_core58.list)({
+var import_core59 = require("@keystone-6/core");
+var import_fields59 = require("@keystone-6/core/fields");
+var ProductImage = (0, import_core59.list)({
   access: {
     operation: {
       // query: ({ session }) =>
@@ -13488,15 +13547,15 @@ var ProductImage = (0, import_core58.list)({
     }
   },
   fields: {
-    image: (0, import_fields58.image)({ storage: "my_images" }),
-    imagePath: (0, import_fields58.text)(),
-    altText: (0, import_fields58.text)(),
-    order: (0, import_fields58.integer)({
+    image: (0, import_fields59.image)({ storage: "my_images" }),
+    imagePath: (0, import_fields59.text)(),
+    altText: (0, import_fields59.text)(),
+    order: (0, import_fields59.integer)({
       defaultValue: 0
     }),
-    products: (0, import_fields58.relationship)({ ref: "Product.productImages", many: true }),
-    productVariants: (0, import_fields58.relationship)({ ref: "ProductVariant.primaryImage", many: true }),
-    metadata: (0, import_fields58.json)(),
+    products: (0, import_fields59.relationship)({ ref: "Product.productImages", many: true }),
+    productVariants: (0, import_fields59.relationship)({ ref: "ProductVariant.primaryImage", many: true }),
+    metadata: (0, import_fields59.json)(),
     ...trackingFields
   },
   ui: {
@@ -13507,9 +13566,9 @@ var ProductImage = (0, import_core58.list)({
 });
 
 // features/keystone/models/ProductOption.ts
-var import_core59 = require("@keystone-6/core");
-var import_fields59 = require("@keystone-6/core/fields");
-var ProductOption = (0, import_core59.list)({
+var import_core60 = require("@keystone-6/core");
+var import_fields60 = require("@keystone-6/core/fields");
+var ProductOption = (0, import_core60.list)({
   access: {
     operation: {
       // query: ({ session }) =>
@@ -13522,16 +13581,16 @@ var ProductOption = (0, import_core59.list)({
     }
   },
   fields: {
-    title: (0, import_fields59.text)({
+    title: (0, import_fields60.text)({
       validation: {
         isRequired: true
       }
     }),
-    metadata: (0, import_fields59.json)(),
-    product: (0, import_fields59.relationship)({
+    metadata: (0, import_fields60.json)(),
+    product: (0, import_fields60.relationship)({
       ref: "Product.productOptions"
     }),
-    productOptionValues: (0, import_fields59.relationship)({
+    productOptionValues: (0, import_fields60.relationship)({
       ref: "ProductOptionValue.productOption",
       many: true
     }),
@@ -13540,48 +13599,15 @@ var ProductOption = (0, import_core59.list)({
 });
 
 // features/keystone/models/ProductOptionValue.ts
-var import_core60 = require("@keystone-6/core");
-var import_fields60 = require("@keystone-6/core/fields");
-var ProductOptionValue = (0, import_core60.list)({
+var import_core61 = require("@keystone-6/core");
+var import_fields61 = require("@keystone-6/core/fields");
+var ProductOptionValue = (0, import_core61.list)({
   access: {
     operation: {
       // query: ({ session }) =>
       //   permissions.canReadProducts({ session }) ||
       //   permissions.canManageProducts({ session }),
       query: () => true,
-      create: permissions.canManageProducts,
-      update: permissions.canManageProducts,
-      delete: permissions.canManageProducts
-    }
-  },
-  fields: {
-    value: (0, import_fields60.text)({
-      validation: {
-        isRequired: true
-      }
-    }),
-    metadata: (0, import_fields60.json)(),
-    productVariants: (0, import_fields60.relationship)({
-      ref: "ProductVariant.productOptionValues",
-      many: true
-    }),
-    productOption: (0, import_fields60.relationship)({
-      ref: "ProductOption.productOptionValues"
-    }),
-    ...trackingFields
-  },
-  ui: {
-    labelField: "value"
-  }
-});
-
-// features/keystone/models/ProductTag.ts
-var import_core61 = require("@keystone-6/core");
-var import_fields61 = require("@keystone-6/core/fields");
-var ProductTag = (0, import_core61.list)({
-  access: {
-    operation: {
-      query: ({ session }) => permissions.canReadProducts({ session }) || permissions.canManageProducts({ session }),
       create: permissions.canManageProducts,
       update: permissions.canManageProducts,
       delete: permissions.canManageProducts
@@ -13594,19 +13620,24 @@ var ProductTag = (0, import_core61.list)({
       }
     }),
     metadata: (0, import_fields61.json)(),
-    discountConditions: (0, import_fields61.relationship)({
-      ref: "DiscountCondition.productTags",
+    productVariants: (0, import_fields61.relationship)({
+      ref: "ProductVariant.productOptionValues",
       many: true
     }),
-    products: (0, import_fields61.relationship)({ ref: "Product.productTags", many: true }),
+    productOption: (0, import_fields61.relationship)({
+      ref: "ProductOption.productOptionValues"
+    }),
     ...trackingFields
+  },
+  ui: {
+    labelField: "value"
   }
 });
 
-// features/keystone/models/ProductType.ts
+// features/keystone/models/ProductTag.ts
 var import_core62 = require("@keystone-6/core");
 var import_fields62 = require("@keystone-6/core/fields");
-var ProductType = (0, import_core62.list)({
+var ProductTag = (0, import_core62.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadProducts({ session }) || permissions.canManageProducts({ session }),
@@ -13623,14 +13654,42 @@ var ProductType = (0, import_core62.list)({
     }),
     metadata: (0, import_fields62.json)(),
     discountConditions: (0, import_fields62.relationship)({
+      ref: "DiscountCondition.productTags",
+      many: true
+    }),
+    products: (0, import_fields62.relationship)({ ref: "Product.productTags", many: true }),
+    ...trackingFields
+  }
+});
+
+// features/keystone/models/ProductType.ts
+var import_core63 = require("@keystone-6/core");
+var import_fields63 = require("@keystone-6/core/fields");
+var ProductType = (0, import_core63.list)({
+  access: {
+    operation: {
+      query: ({ session }) => permissions.canReadProducts({ session }) || permissions.canManageProducts({ session }),
+      create: permissions.canManageProducts,
+      update: permissions.canManageProducts,
+      delete: permissions.canManageProducts
+    }
+  },
+  fields: {
+    value: (0, import_fields63.text)({
+      validation: {
+        isRequired: true
+      }
+    }),
+    metadata: (0, import_fields63.json)(),
+    discountConditions: (0, import_fields63.relationship)({
       ref: "DiscountCondition.productTypes",
       many: true
     }),
-    products: (0, import_fields62.relationship)({
+    products: (0, import_fields63.relationship)({
       ref: "Product.productType",
       many: true
     }),
-    taxRates: (0, import_fields62.relationship)({
+    taxRates: (0, import_fields63.relationship)({
       ref: "TaxRate.productTypes",
       many: true
     }),
@@ -13639,9 +13698,9 @@ var ProductType = (0, import_core62.list)({
 });
 
 // features/keystone/models/ProductVariant.ts
-var import_core63 = require("@keystone-6/core");
-var import_fields63 = require("@keystone-6/core/fields");
-var ProductVariant = (0, import_core63.list)({
+var import_core64 = require("@keystone-6/core");
+var import_fields64 = require("@keystone-6/core/fields");
+var ProductVariant = (0, import_core64.list)({
   access: {
     operation: {
       query: () => true,
@@ -13651,9 +13710,9 @@ var ProductVariant = (0, import_core63.list)({
     }
   },
   fields: {
-    fullTitle: (0, import_fields63.virtual)({
-      field: import_core63.graphql.field({
-        type: import_core63.graphql.String,
+    fullTitle: (0, import_fields64.virtual)({
+      field: import_core64.graphql.field({
+        type: import_core64.graphql.String,
         resolve: async (item, args, context) => {
           const { product } = await context.query.ProductVariant.findOne({
             where: { id: item.id.toString() },
@@ -13663,63 +13722,63 @@ var ProductVariant = (0, import_core63.list)({
         }
       })
     }),
-    title: (0, import_fields63.text)({
+    title: (0, import_fields64.text)({
       validation: {
         isRequired: true
       }
     }),
-    sku: (0, import_fields63.text)(),
-    barcode: (0, import_fields63.text)(),
-    ean: (0, import_fields63.text)(),
-    upc: (0, import_fields63.text)(),
-    inventoryQuantity: (0, import_fields63.integer)({
+    sku: (0, import_fields64.text)(),
+    barcode: (0, import_fields64.text)(),
+    ean: (0, import_fields64.text)(),
+    upc: (0, import_fields64.text)(),
+    inventoryQuantity: (0, import_fields64.integer)({
       validation: {
         isRequired: true
       }
     }),
-    allowBackorder: (0, import_fields63.checkbox)(),
-    manageInventory: (0, import_fields63.checkbox)({
+    allowBackorder: (0, import_fields64.checkbox)(),
+    manageInventory: (0, import_fields64.checkbox)({
       defaultValue: true
     }),
-    hsCode: (0, import_fields63.text)(),
-    originCountry: (0, import_fields63.text)(),
-    midCode: (0, import_fields63.text)(),
-    material: (0, import_fields63.text)(),
-    metadata: (0, import_fields63.json)(),
-    variantRank: (0, import_fields63.integer)({
+    hsCode: (0, import_fields64.text)(),
+    originCountry: (0, import_fields64.text)(),
+    midCode: (0, import_fields64.text)(),
+    material: (0, import_fields64.text)(),
+    metadata: (0, import_fields64.json)(),
+    variantRank: (0, import_fields64.integer)({
       defaultValue: 0
     }),
-    product: (0, import_fields63.relationship)({
+    product: (0, import_fields64.relationship)({
       ref: "Product.productVariants"
     }),
-    claimItems: (0, import_fields63.relationship)({
+    claimItems: (0, import_fields64.relationship)({
       ref: "ClaimItem.productVariant",
       many: true
     }),
-    lineItems: (0, import_fields63.relationship)({
+    lineItems: (0, import_fields64.relationship)({
       ref: "LineItem.productVariant",
       many: true
     }),
-    prices: (0, import_fields63.relationship)({
+    prices: (0, import_fields64.relationship)({
       ref: "MoneyAmount.productVariant",
       many: true
     }),
-    productOptionValues: (0, import_fields63.relationship)({
+    productOptionValues: (0, import_fields64.relationship)({
       ref: "ProductOptionValue.productVariants",
       many: true
     }),
-    location: (0, import_fields63.relationship)({
+    location: (0, import_fields64.relationship)({
       ref: "Location.variants"
     }),
-    stockMovements: (0, import_fields63.relationship)({
+    stockMovements: (0, import_fields64.relationship)({
       ref: "StockMovement.variant",
       many: true
     }),
-    measurements: (0, import_fields63.relationship)({
+    measurements: (0, import_fields64.relationship)({
       ref: "Measurement.productVariant",
       many: true
     }),
-    primaryImage: (0, import_fields63.relationship)({
+    primaryImage: (0, import_fields64.relationship)({
       ref: "ProductImage.productVariants",
       many: false
     }),
@@ -13731,9 +13790,9 @@ var ProductVariant = (0, import_core63.list)({
 });
 
 // features/keystone/models/Refund.ts
-var import_core64 = require("@keystone-6/core");
-var import_fields64 = require("@keystone-6/core/fields");
-var Refund = (0, import_core64.list)({
+var import_core65 = require("@keystone-6/core");
+var import_fields65 = require("@keystone-6/core/fields");
+var Refund = (0, import_core65.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadReturns({ session }) || permissions.canManageReturns({ session }),
@@ -13743,13 +13802,13 @@ var Refund = (0, import_core64.list)({
     }
   },
   fields: {
-    amount: (0, import_fields64.integer)({
+    amount: (0, import_fields65.integer)({
       validation: {
         isRequired: true
       }
     }),
-    note: (0, import_fields64.text)(),
-    reason: (0, import_fields64.select)({
+    note: (0, import_fields65.text)(),
+    reason: (0, import_fields65.select)({
       type: "enum",
       options: [
         {
@@ -13777,9 +13836,9 @@ var Refund = (0, import_core64.list)({
         isRequired: true
       }
     }),
-    metadata: (0, import_fields64.json)(),
-    idempotencyKey: (0, import_fields64.text)(),
-    payment: (0, import_fields64.relationship)({
+    metadata: (0, import_fields65.json)(),
+    idempotencyKey: (0, import_fields65.text)(),
+    payment: (0, import_fields65.relationship)({
       ref: "Payment.refunds"
     }),
     ...trackingFields
@@ -13787,9 +13846,9 @@ var Refund = (0, import_core64.list)({
 });
 
 // features/keystone/models/Region.ts
-var import_core65 = require("@keystone-6/core");
-var import_fields65 = require("@keystone-6/core/fields");
-var Region = (0, import_core65.list)({
+var import_core66 = require("@keystone-6/core");
+var import_fields66 = require("@keystone-6/core/fields");
+var Region = (0, import_core66.list)({
   access: {
     operation: {
       // Allow public read access
@@ -13800,81 +13859,81 @@ var Region = (0, import_core65.list)({
     }
   },
   fields: {
-    code: (0, import_fields65.text)({
+    code: (0, import_fields66.text)({
       isIndexed: "unique",
       validation: {
         isRequired: true
       }
     }),
-    name: (0, import_fields65.text)({
+    name: (0, import_fields66.text)({
       validation: {
         isRequired: true
       }
     }),
-    taxRate: (0, import_fields65.float)({
+    taxRate: (0, import_fields66.float)({
       validation: {
         isRequired: true
       }
     }),
-    taxCode: (0, import_fields65.text)(),
-    metadata: (0, import_fields65.json)(),
-    giftCardsTaxable: (0, import_fields65.checkbox)({
+    taxCode: (0, import_fields66.text)(),
+    metadata: (0, import_fields66.json)(),
+    giftCardsTaxable: (0, import_fields66.checkbox)({
       defaultValue: true
     }),
-    automaticTaxes: (0, import_fields65.checkbox)({
+    automaticTaxes: (0, import_fields66.checkbox)({
       defaultValue: true
     }),
-    currency: (0, import_fields65.relationship)({
+    currency: (0, import_fields66.relationship)({
       ref: "Currency.regions"
     }),
-    carts: (0, import_fields65.relationship)({
+    carts: (0, import_fields66.relationship)({
       ref: "Cart.region",
       many: true
     }),
-    countries: (0, import_fields65.relationship)({
+    countries: (0, import_fields66.relationship)({
       ref: "Country.region",
       many: true
     }),
-    discounts: (0, import_fields65.relationship)({
+    discounts: (0, import_fields66.relationship)({
       ref: "Discount.regions",
       many: true
     }),
-    giftCards: (0, import_fields65.relationship)({
+    giftCards: (0, import_fields66.relationship)({
       ref: "GiftCard.region",
       many: true
     }),
-    moneyAmounts: (0, import_fields65.relationship)({
+    moneyAmounts: (0, import_fields66.relationship)({
       ref: "MoneyAmount.region",
       many: true
     }),
-    orders: (0, import_fields65.relationship)({
+    orders: (0, import_fields66.relationship)({
       ref: "Order.region",
       many: true
     }),
-    taxProvider: (0, import_fields65.relationship)({
+    taxProvider: (0, import_fields66.relationship)({
       ref: "TaxProvider.regions"
     }),
-    fulfillmentProviders: (0, import_fields65.relationship)({
+    fulfillmentProviders: (0, import_fields66.relationship)({
       ref: "FulfillmentProvider.regions",
       many: true
     }),
-    paymentProviders: (0, import_fields65.relationship)({
+    paymentProviders: (0, import_fields66.relationship)({
       ref: "PaymentProvider.regions",
       many: true
     }),
-    shippingOptions: (0, import_fields65.relationship)({
+    shippingOptions: (0, import_fields66.relationship)({
       ref: "ShippingOption.region",
       many: true
     }),
-    taxRates: (0, import_fields65.relationship)({
+    taxRates: (0, import_fields66.relationship)({
       ref: "TaxRate.region",
       many: true
     }),
-    shippingProviders: (0, import_fields65.relationship)({
+    shippingProviders: (0, import_fields66.relationship)({
       ref: "ShippingProvider.regions",
       many: true
     }),
-    accountLineItems: (0, import_fields65.relationship)({
+    accountLineItems: (0, import_fields66.relationship)({
       ref: "AccountLineItem.region",
       many: true
     }),
@@ -13883,9 +13942,9 @@ var Region = (0, import_core65.list)({
 });
 
 // features/keystone/models/Return.ts
-var import_core66 = require("@keystone-6/core");
-var import_fields66 = require("@keystone-6/core/fields");
-var Return = (0, import_core66.list)({
+var import_core67 = require("@keystone-6/core");
+var import_fields67 = require("@keystone-6/core/fields");
+var Return = (0, import_core67.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadReturns({ session }) || permissions.canManageReturns({ session }),
@@ -13895,7 +13954,7 @@ var Return = (0, import_core66.list)({
     }
   },
   fields: {
-    status: (0, import_fields66.select)({
+    status: (0, import_fields67.select)({
       type: "enum",
       options: [
         {
@@ -13923,30 +13982,30 @@ var Return = (0, import_core66.list)({
         isRequired: true
       }
     }),
-    shippingData: (0, import_fields66.json)(),
-    refundAmount: (0, import_fields66.integer)({
+    shippingData: (0, import_fields67.json)(),
+    refundAmount: (0, import_fields67.integer)({
       validation: {
         isRequired: true
       }
     }),
-    receivedAt: (0, import_fields66.timestamp)(),
-    metadata: (0, import_fields66.json)(),
-    idempotencyKey: (0, import_fields66.text)(),
-    noNotification: (0, import_fields66.checkbox)(),
-    claimOrder: (0, import_fields66.relationship)({
+    receivedAt: (0, import_fields67.timestamp)(),
+    metadata: (0, import_fields67.json)(),
+    idempotencyKey: (0, import_fields67.text)(),
+    noNotification: (0, import_fields67.checkbox)(),
+    claimOrder: (0, import_fields67.relationship)({
       ref: "ClaimOrder.return"
     }),
-    swap: (0, import_fields66.relationship)({
+    swap: (0, import_fields67.relationship)({
       ref: "Swap.return"
     }),
-    order: (0, import_fields66.relationship)({
+    order: (0, import_fields67.relationship)({
       ref: "Order.returns"
     }),
-    returnItems: (0, import_fields66.relationship)({
+    returnItems: (0, import_fields67.relationship)({
       ref: "ReturnItem.return",
       many: true
     }),
-    shippingMethod: (0, import_fields66.relationship)({
+    shippingMethod: (0, import_fields67.relationship)({
       ref: "ShippingMethod.return"
     }),
     ...trackingFields
@@ -13954,9 +14013,9 @@ var Return = (0, import_core66.list)({
 });
 
 // features/keystone/models/ReturnItem.ts
-var import_core67 = require("@keystone-6/core");
-var import_fields67 = require("@keystone-6/core/fields");
-var ReturnItem = (0, import_core67.list)({
+var import_core68 = require("@keystone-6/core");
+var import_fields68 = require("@keystone-6/core/fields");
+var ReturnItem = (0, import_core68.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadReturns({ session }) || permissions.canManageReturns({ session }),
@@ -13966,25 +14025,25 @@ var ReturnItem = (0, import_core67.list)({
     }
   },
   fields: {
-    quantity: (0, import_fields67.integer)({
+    quantity: (0, import_fields68.integer)({
       validation: {
         isRequired: true
       }
     }),
-    isRequested: (0, import_fields67.checkbox)({
+    isRequested: (0, import_fields68.checkbox)({
       defaultValue: true
     }),
-    requestedQuantity: (0, import_fields67.integer)(),
-    receivedQuantity: (0, import_fields67.integer)(),
-    metadata: (0, import_fields67.json)(),
-    note: (0, import_fields67.text)(),
-    return: (0, import_fields67.relationship)({
+    requestedQuantity: (0, import_fields68.integer)(),
+    receivedQuantity: (0, import_fields68.integer)(),
+    metadata: (0, import_fields68.json)(),
+    note: (0, import_fields68.text)(),
+    return: (0, import_fields68.relationship)({
       ref: "Return.returnItems"
     }),
-    lineItem: (0, import_fields67.relationship)({
+    lineItem: (0, import_fields68.relationship)({
       ref: "LineItem.returnItems"
     }),
-    returnReason: (0, import_fields67.relationship)({
+    returnReason: (0, import_fields68.relationship)({
       ref: "ReturnReason.returnItems"
     }),
     ...trackingFields
@@ -13992,9 +14051,9 @@ var ReturnItem = (0, import_core67.list)({
 });
 
 // features/keystone/models/ReturnReason.ts
-var import_core68 = require("@keystone-6/core");
-var import_fields68 = require("@keystone-6/core/fields");
-var ReturnReason = (0, import_core68.list)({
+var import_core69 = require("@keystone-6/core");
+var import_fields69 = require("@keystone-6/core/fields");
+var ReturnReason = (0, import_core69.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadReturns({ session }) || permissions.canManageReturns({ session }),
@@ -14004,23 +14063,23 @@ var ReturnReason = (0, import_core68.list)({
     }
   },
   fields: {
-    value: (0, import_fields68.text)({
+    value: (0, import_fields69.text)({
       isIndexed: "unique",
       validation: {
         isRequired: true
       }
     }),
-    label: (0, import_fields68.text)({
+    label: (0, import_fields69.text)({
       validation: {
         isRequired: true
       }
     }),
-    description: (0, import_fields68.text)(),
-    metadata: (0, import_fields68.json)(),
-    parentReturnReason: (0, import_fields68.relationship)({
+    description: (0, import_fields69.text)(),
+    metadata: (0, import_fields69.json)(),
+    parentReturnReason: (0, import_fields69.relationship)({
       ref: "ReturnReason"
     }),
-    returnItems: (0, import_fields68.relationship)({
+    returnItems: (0, import_fields69.relationship)({
       ref: "ReturnItem.returnReason",
       many: true
     }),
@@ -14029,9 +14088,9 @@ var ReturnReason = (0, import_core68.list)({
 });
 
 // features/keystone/models/Role.ts
-var import_fields69 = require("@keystone-6/core/fields");
-var import_core69 = require("@keystone-6/core");
-var Role = (0, import_core69.list)({
+var import_fields70 = require("@keystone-6/core/fields");
+var import_core70 = require("@keystone-6/core");
+var Role = (0, import_core70.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadRoles({ session }) || permissions.canManageRoles({ session }),
@@ -14046,9 +14105,9 @@ var Role = (0, import_core69.list)({
     isHidden: (args) => !permissions.canManageRoles(args)
   },
   fields: {
-    name: (0, import_fields69.text)({ validation: { isRequired: true } }),
+    name: (0, import_fields70.text)({ validation: { isRequired: true } }),
     ...permissionFields,
-    assignedTo: (0, import_fields69.relationship)({
+    assignedTo: (0, import_fields70.relationship)({
       ref: "User.role",
       // TODO: Add this to the User
       many: true
@@ -14061,9 +14120,9 @@ var Role = (0, import_core69.list)({
 });
 
 // features/keystone/models/RuleType.ts
-var import_core70 = require("@keystone-6/core");
-var import_fields71 = require("@keystone-6/core/fields");
-var RuleType = (0, import_core70.list)({
+var import_core71 = require("@keystone-6/core");
+var import_fields72 = require("@keystone-6/core/fields");
+var RuleType = (0, import_core71.list)({
   access: {
     operation: {
       query: () => true,
@@ -14073,17 +14132,17 @@ var RuleType = (0, import_core70.list)({
     }
   },
   fields: {
-    name: (0, import_fields71.text)({ validation: { isRequired: true } }),
-    ruleAttribute: (0, import_fields71.text)({ validation: { isRequired: true }, isIndexed: "unique" }),
-    priceSets: (0, import_fields71.relationship)({ ref: "PriceSet.ruleTypes", many: true }),
+    name: (0, import_fields72.text)({ validation: { isRequired: true } }),
+    ruleAttribute: (0, import_fields72.text)({ validation: { isRequired: true }, isIndexed: "unique" }),
+    priceSets: (0, import_fields72.relationship)({ ref: "PriceSet.ruleTypes", many: true }),
     ...trackingFields
   }
 });
 
 // features/keystone/models/SalesChannel.ts
-var import_core71 = require("@keystone-6/core");
-var import_fields72 = require("@keystone-6/core/fields");
-var SalesChannel = (0, import_core71.list)({
+var import_core72 = require("@keystone-6/core");
+var import_fields73 = require("@keystone-6/core/fields");
+var SalesChannel = (0, import_core72.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadSalesChannels({ session }) || permissions.canManageSalesChannels({ session }),
@@ -14093,17 +14152,17 @@ var SalesChannel = (0, import_core71.list)({
     }
   },
   fields: {
-    name: (0, import_fields72.text)(),
-    description: (0, import_fields72.text)(),
-    isDisabled: (0, import_fields72.checkbox)(),
+    name: (0, import_fields73.text)(),
+    description: (0, import_fields73.text)(),
+    isDisabled: (0, import_fields73.checkbox)(),
     ...trackingFields
   }
 });
 
 // features/keystone/models/ShippingLabel.ts
-var import_core72 = require("@keystone-6/core");
-var import_fields73 = require("@keystone-6/core/fields");
-var ShippingLabel = (0, import_core72.list)({
+var import_core73 = require("@keystone-6/core");
+var import_fields74 = require("@keystone-6/core/fields");
+var ShippingLabel = (0, import_core73.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadFulfillments({ session }) || permissions.canManageFulfillments({ session }),
@@ -14113,7 +14172,7 @@ var ShippingLabel = (0, import_core72.list)({
     }
   },
   fields: {
-    status: (0, import_fields73.select)({
+    status: (0, import_fields74.select)({
       type: "enum",
       options: [
         { label: "Created", value: "created" },
@@ -14124,29 +14183,29 @@ var ShippingLabel = (0, import_core72.list)({
       defaultValue: "created"
     }),
     // Label information
-    labelUrl: (0, import_fields73.text)(),
-    carrier: (0, import_fields73.text)(),
-    service: (0, import_fields73.text)(),
-    rate: (0, import_fields73.json)(),
+    labelUrl: (0, import_fields74.text)(),
+    carrier: (0, import_fields74.text)(),
+    service: (0, import_fields74.text)(),
+    rate: (0, import_fields74.json)(),
     // Tracking information
-    trackingNumber: (0, import_fields73.text)(),
-    trackingUrl: (0, import_fields73.text)(),
+    trackingNumber: (0, import_fields74.text)(),
+    trackingUrl: (0, import_fields74.text)(),
     // Relationships
-    order: (0, import_fields73.relationship)({
+    order: (0, import_fields74.relationship)({
       ref: "Order.shippingLabels",
       many: false
     }),
-    provider: (0, import_fields73.relationship)({
+    provider: (0, import_fields74.relationship)({
       ref: "ShippingProvider.labels",
       many: false
     }),
-    fulfillment: (0, import_fields73.relationship)({
+    fulfillment: (0, import_fields74.relationship)({
       ref: "Fulfillment.shippingLabels",
       many: false
     }),
     // Additional data
-    data: (0, import_fields73.json)(),
-    metadata: (0, import_fields73.json)(),
+    data: (0, import_fields74.json)(),
+    metadata: (0, import_fields74.json)(),
     ...trackingFields
   },
   hooks: {
@@ -14161,9 +14220,9 @@ var ShippingLabel = (0, import_core72.list)({
 });
 
 // features/keystone/models/ShippingMethod.ts
-var import_core73 = require("@keystone-6/core");
-var import_fields74 = require("@keystone-6/core/fields");
-var ShippingMethod = (0, import_core73.list)({
+var import_core74 = require("@keystone-6/core");
+var import_fields75 = require("@keystone-6/core/fields");
+var ShippingMethod = (0, import_core74.list)({
   access: {
     operation: {
       // Allow public read access
@@ -14195,31 +14254,31 @@ var ShippingMethod = (0, import_core73.list)({
     }
   },
   fields: {
-    price: (0, import_fields74.integer)({
+    price: (0, import_fields75.integer)({
       validation: {
         isRequired: true
       }
     }),
-    data: (0, import_fields74.json)(),
-    return: (0, import_fields74.relationship)({
+    data: (0, import_fields75.json)(),
+    return: (0, import_fields75.relationship)({
       ref: "Return.shippingMethod"
     }),
-    order: (0, import_fields74.relationship)({
+    order: (0, import_fields75.relationship)({
       ref: "Order.shippingMethods"
     }),
-    claimOrder: (0, import_fields74.relationship)({
+    claimOrder: (0, import_fields75.relationship)({
       ref: "ClaimOrder.shippingMethods"
     }),
-    cart: (0, import_fields74.relationship)({
+    cart: (0, import_fields75.relationship)({
       ref: "Cart.shippingMethods"
     }),
-    swap: (0, import_fields74.relationship)({
+    swap: (0, import_fields75.relationship)({
       ref: "Swap.shippingMethods"
     }),
-    shippingOption: (0, import_fields74.relationship)({
+    shippingOption: (0, import_fields75.relationship)({
       ref: "ShippingOption.shippingMethods"
     }),
-    shippingMethodTaxLines: (0, import_fields74.relationship)({
+    shippingMethodTaxLines: (0, import_fields75.relationship)({
       ref: "ShippingMethodTaxLine.shippingMethod",
       many: true
     }),
@@ -14228,9 +14287,9 @@ var ShippingMethod = (0, import_core73.list)({
 });
 
 // features/keystone/models/ShippingMethodTaxLine.ts
-var import_core74 = require("@keystone-6/core");
-var import_fields75 = require("@keystone-6/core/fields");
-var ShippingMethodTaxLine = (0, import_core74.list)({
+var import_core75 = require("@keystone-6/core");
+var import_fields76 = require("@keystone-6/core/fields");
+var ShippingMethodTaxLine = (0, import_core75.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadOrders({ session }) || permissions.canManageOrders({ session }),
@@ -14240,19 +14299,19 @@ var ShippingMethodTaxLine = (0, import_core74.list)({
     }
   },
   fields: {
-    rate: (0, import_fields75.float)({
+    rate: (0, import_fields76.float)({
       validation: {
         isRequired: true
       }
     }),
-    name: (0, import_fields75.text)({
+    name: (0, import_fields76.text)({
       validation: {
         isRequired: true
       }
     }),
-    code: (0, import_fields75.text)(),
-    metadata: (0, import_fields75.json)(),
-    shippingMethod: (0, import_fields75.relationship)({
+    code: (0, import_fields76.text)(),
+    metadata: (0, import_fields76.json)(),
+    shippingMethod: (0, import_fields76.relationship)({
       ref: "ShippingMethod.shippingMethodTaxLines"
     }),
     ...trackingFields
@@ -14260,16 +14319,16 @@ var ShippingMethodTaxLine = (0, import_core74.list)({
 });
 
 // features/keystone/models/ShippingOption.ts
-var import_core75 = require("@keystone-6/core");
-var import_fields76 = require("@keystone-6/core/fields");
 var import_core76 = require("@keystone-6/core");
+var import_fields77 = require("@keystone-6/core/fields");
+var import_core77 = require("@keystone-6/core");
 function formatCurrency4(amount, currencyCode = "USD") {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: currencyCode
   }).format(amount);
 }
-var ShippingOption = (0, import_core75.list)({
+var ShippingOption = (0, import_core76.list)({
   access: {
     operation: {
       query: () => true,
@@ -14279,16 +14338,16 @@ var ShippingOption = (0, import_core75.list)({
     }
   },
   fields: {
-    name: (0, import_fields76.text)({
+    name: (0, import_fields77.text)({
       validation: {
         isRequired: true
       }
     }),
-    uniqueKey: (0, import_fields76.text)({
+    uniqueKey: (0, import_fields77.text)({
       validation: { isRequired: true },
       isIndexed: "unique"
     }),
-    priceType: (0, import_fields76.select)({
+    priceType: (0, import_fields77.select)({
       type: "enum",
       options: [
         {
@@ -14308,43 +14367,43 @@ var ShippingOption = (0, import_core75.list)({
         isRequired: true
       }
     }),
-    amount: (0, import_fields76.integer)({
+    amount: (0, import_fields77.integer)({
       validation: {
         isRequired: false
       }
     }),
-    isReturn: (0, import_fields76.checkbox)(),
-    data: (0, import_fields76.json)(),
-    metadata: (0, import_fields76.json)(),
-    adminOnly: (0, import_fields76.checkbox)(),
-    region: (0, import_fields76.relationship)({
+    isReturn: (0, import_fields77.checkbox)(),
+    data: (0, import_fields77.json)(),
+    metadata: (0, import_fields77.json)(),
+    adminOnly: (0, import_fields77.checkbox)(),
+    region: (0, import_fields77.relationship)({
       ref: "Region.shippingOptions"
     }),
-    fulfillmentProvider: (0, import_fields76.relationship)({
+    fulfillmentProvider: (0, import_fields77.relationship)({
       ref: "FulfillmentProvider.shippingOptions"
     }),
-    shippingProfile: (0, import_fields76.relationship)({
+    shippingProfile: (0, import_fields77.relationship)({
       ref: "ShippingProfile.shippingOptions"
     }),
-    customShippingOptions: (0, import_fields76.relationship)({
+    customShippingOptions: (0, import_fields77.relationship)({
       ref: "CustomShippingOption.shippingOption",
       many: true
     }),
-    shippingMethods: (0, import_fields76.relationship)({
+    shippingMethods: (0, import_fields77.relationship)({
       ref: "ShippingMethod.shippingOption",
       many: true
     }),
-    shippingOptionRequirements: (0, import_fields76.relationship)({
+    shippingOptionRequirements: (0, import_fields77.relationship)({
       ref: "ShippingOptionRequirement.shippingOption",
       many: true
     }),
-    taxRates: (0, import_fields76.relationship)({
+    taxRates: (0, import_fields77.relationship)({
       ref: "TaxRate.shippingOptions",
       many: true
     }),
-    calculatedAmount: (0, import_fields76.virtual)({
-      field: import_core76.graphql.field({
-        type: import_core76.graphql.String,
+    calculatedAmount: (0, import_fields77.virtual)({
+      field: import_core77.graphql.field({
+        type: import_core77.graphql.String,
         async resolve(item, args, context) {
           const sudoContext = context.sudo();
           const shippingOption = await sudoContext.query.ShippingOption.findOne({
@@ -14371,9 +14430,9 @@ var ShippingOption = (0, import_core75.list)({
         }
       })
     }),
-    isTaxInclusive: (0, import_fields76.virtual)({
-      field: import_core76.graphql.field({
-        type: import_core76.graphql.Boolean,
+    isTaxInclusive: (0, import_fields77.virtual)({
+      field: import_core77.graphql.field({
+        type: import_core77.graphql.Boolean,
         resolve() {
           return true;
         }
@@ -14384,9 +14443,9 @@ var ShippingOption = (0, import_core75.list)({
 });
 
 // features/keystone/models/ShippingOptionRequirement.ts
-var import_core77 = require("@keystone-6/core");
-var import_fields77 = require("@keystone-6/core/fields");
-var ShippingOptionRequirement = (0, import_core77.list)({
+var import_core78 = require("@keystone-6/core");
+var import_fields78 = require("@keystone-6/core/fields");
+var ShippingOptionRequirement = (0, import_core78.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadOrders({ session }) || permissions.canManageOrders({ session }),
@@ -14396,7 +14455,7 @@ var ShippingOptionRequirement = (0, import_core77.list)({
     }
   },
   fields: {
-    type: (0, import_fields77.select)({
+    type: (0, import_fields78.select)({
       type: "enum",
       options: [
         {
@@ -14412,12 +14471,12 @@ var ShippingOptionRequirement = (0, import_core77.list)({
         isRequired: true
       }
     }),
-    amount: (0, import_fields77.integer)({
+    amount: (0, import_fields78.integer)({
       validation: {
         isRequired: true
       }
     }),
-    shippingOption: (0, import_fields77.relationship)({
+    shippingOption: (0, import_fields78.relationship)({
       ref: "ShippingOption.shippingOptionRequirements"
     }),
     ...trackingFields
@@ -14425,9 +14484,9 @@ var ShippingOptionRequirement = (0, import_core77.list)({
 });
 
 // features/keystone/models/ShippingProfile.ts
-var import_core78 = require("@keystone-6/core");
-var import_fields78 = require("@keystone-6/core/fields");
-var ShippingProfile = (0, import_core78.list)({
+var import_core79 = require("@keystone-6/core");
+var import_fields79 = require("@keystone-6/core/fields");
+var ShippingProfile = (0, import_core79.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadOrders({ session }) || permissions.canManageOrders({ session }),
@@ -14437,12 +14496,12 @@ var ShippingProfile = (0, import_core78.list)({
     }
   },
   fields: {
-    name: (0, import_fields78.text)({
+    name: (0, import_fields79.text)({
       validation: {
         isRequired: true
       }
     }),
-    type: (0, import_fields78.select)({
+    type: (0, import_fields79.select)({
       type: "enum",
       options: [
         {
@@ -14462,12 +14521,12 @@ var ShippingProfile = (0, import_core78.list)({
         isRequired: true
       }
     }),
-    metadata: (0, import_fields78.json)(),
-    products: (0, import_fields78.relationship)({
+    metadata: (0, import_fields79.json)(),
+    products: (0, import_fields79.relationship)({
       ref: "Product.shippingProfile",
       many: true
     }),
-    shippingOptions: (0, import_fields78.relationship)({
+    shippingOptions: (0, import_fields79.relationship)({
       ref: "ShippingOption.shippingProfile",
       many: true
     }),
@@ -14476,9 +14535,9 @@ var ShippingProfile = (0, import_core78.list)({
 });
 
 // features/keystone/models/ShippingProvider.ts
-var import_core79 = require("@keystone-6/core");
-var import_fields79 = require("@keystone-6/core/fields");
-var ShippingProvider = (0, import_core79.list)({
+var import_core80 = require("@keystone-6/core");
+var import_fields80 = require("@keystone-6/core/fields");
+var ShippingProvider = (0, import_core80.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadOrders({ session }) || permissions.canManageOrders({ session }),
@@ -14488,64 +14547,64 @@ var ShippingProvider = (0, import_core79.list)({
     }
   },
   fields: {
-    name: (0, import_fields79.text)({
+    name: (0, import_fields80.text)({
       validation: { isRequired: true }
     }),
-    isActive: (0, import_fields79.checkbox)({
+    isActive: (0, import_fields80.checkbox)({
       defaultValue: false
     }),
-    accessToken: (0, import_fields79.text)({
+    accessToken: (0, import_fields80.text)({
       validation: { isRequired: true },
       ui: {
         itemView: { fieldMode: "hidden" }
       }
     }),
     // Adapter function fields
-    createLabelFunction: (0, import_fields79.text)({
+    createLabelFunction: (0, import_fields80.text)({
       validation: { isRequired: true },
       ui: {
         description: "Either an adapter name (e.g. 'shippo') or an HTTP endpoint that will be called with the order data"
       }
     }),
-    getRatesFunction: (0, import_fields79.text)({
+    getRatesFunction: (0, import_fields80.text)({
       validation: { isRequired: true },
       ui: {
         description: "Either an adapter name (e.g. 'shippo') or an HTTP endpoint that will be called with the order data"
       }
     }),
-    validateAddressFunction: (0, import_fields79.text)({
+    validateAddressFunction: (0, import_fields80.text)({
       validation: { isRequired: true },
       ui: {
         description: "Either an adapter name (e.g. 'shippo') or an HTTP endpoint that will be called with the address data"
       }
     }),
-    trackShipmentFunction: (0, import_fields79.text)({
+    trackShipmentFunction: (0, import_fields80.text)({
       validation: { isRequired: true },
       ui: {
         description: "Either an adapter name (e.g. 'shippo') or an HTTP endpoint that will be called with the tracking number"
       }
     }),
-    cancelLabelFunction: (0, import_fields79.text)({
+    cancelLabelFunction: (0, import_fields80.text)({
       validation: { isRequired: true },
       ui: {
         description: "Either an adapter name (e.g. 'shippo') or an HTTP endpoint that will be called with the label ID"
       }
     }),
-    metadata: (0, import_fields79.json)(),
+    metadata: (0, import_fields80.json)(),
     // Relationships
-    regions: (0, import_fields79.relationship)({
+    regions: (0, import_fields80.relationship)({
       ref: "Region.shippingProviders",
       many: true
     }),
-    labels: (0, import_fields79.relationship)({
+    labels: (0, import_fields80.relationship)({
       ref: "ShippingLabel.provider",
       many: true
     }),
-    fulfillmentProvider: (0, import_fields79.relationship)({
+    fulfillmentProvider: (0, import_fields80.relationship)({
       ref: "FulfillmentProvider.shippingProviders",
       many: false
     }),
-    fromAddress: (0, import_fields79.relationship)({
+    fromAddress: (0, import_fields80.relationship)({
       ref: "Address.shippingProviders",
       many: false
       // ui: {
@@ -14561,9 +14620,9 @@ var ShippingProvider = (0, import_core79.list)({
 });
 
 // features/keystone/models/StockMovement.ts
-var import_core80 = require("@keystone-6/core");
-var import_fields80 = require("@keystone-6/core/fields");
-var StockMovement = (0, import_core80.list)({
+var import_core81 = require("@keystone-6/core");
+var import_fields81 = require("@keystone-6/core/fields");
+var StockMovement = (0, import_core81.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadProducts({ session }) || permissions.canManageProducts({ session }),
@@ -14573,7 +14632,7 @@ var StockMovement = (0, import_core80.list)({
     }
   },
   fields: {
-    type: (0, import_fields80.select)({
+    type: (0, import_fields81.select)({
       type: "enum",
       options: [
         { label: "Receive", value: "RECEIVE" },
@@ -14581,16 +14640,16 @@ var StockMovement = (0, import_core80.list)({
       ],
       validation: { isRequired: true }
     }),
-    quantity: (0, import_fields80.integer)({
+    quantity: (0, import_fields81.integer)({
       validation: { isRequired: true }
     }),
-    reason: (0, import_fields80.text)(),
-    note: (0, import_fields80.text)(),
-    variant: (0, import_fields80.relationship)({
+    reason: (0, import_fields81.text)(),
+    note: (0, import_fields81.text)(),
+    variant: (0, import_fields81.relationship)({
       ref: "ProductVariant.stockMovements",
       many: false
     }),
-    createdAt: (0, import_fields80.timestamp)({
+    createdAt: (0, import_fields81.timestamp)({
       defaultValue: { kind: "now" }
     }),
     ...trackingFields
@@ -14618,10 +14677,10 @@ var StockMovement = (0, import_core80.list)({
 });
 
 // features/keystone/models/Store.ts
-var import_core81 = require("@keystone-6/core");
-var import_fields81 = require("@keystone-6/core/fields");
 var import_core82 = require("@keystone-6/core");
-var Store = (0, import_core81.list)({
+var import_fields82 = require("@keystone-6/core/fields");
+var import_core83 = require("@keystone-6/core");
+var Store = (0, import_core82.list)({
   access: {
     operation: {
       // Allow public read access
@@ -14632,49 +14691,49 @@ var Store = (0, import_core81.list)({
     }
   },
   fields: {
-    name: (0, import_fields81.text)({
+    name: (0, import_fields82.text)({
       defaultValue: "Openfront Store",
       validation: {
         isRequired: true
       }
     }),
-    defaultCurrencyCode: (0, import_fields81.text)({
+    defaultCurrencyCode: (0, import_fields82.text)({
       defaultValue: "usd",
       validation: {
         isRequired: true
       }
     }),
-    homepageTitle: (0, import_fields81.text)({
+    homepageTitle: (0, import_fields82.text)({
       defaultValue: "Openfront Next.js Starter"
     }),
-    homepageDescription: (0, import_fields81.text)({
+    homepageDescription: (0, import_fields82.text)({
       defaultValue: "A performant frontend e-commerce starter template with Next.js 15 and Openfront."
     }),
-    logoIcon: (0, import_fields81.text)({
+    logoIcon: (0, import_fields82.text)({
       defaultValue: '<svg width="24" height="24" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg"><g clipPath="url(#clip0_238_1296)"><path fillRule="evenodd" clipRule="evenodd" d="M100 0H0L100 100H0L100 200H200L100 100H200L100 0Z" fill="currentColor" /></g><defs><clipPath id="clip0_238_1296"><rect width="200" height="200" fill="white" /></clipPath></defs></svg>'
     }),
-    logoColor: (0, import_fields81.text)({
+    logoColor: (0, import_fields82.text)({
       defaultValue: "#2b7fff"
     }),
-    metadata: (0, import_fields81.json)(),
-    swapLinkTemplate: (0, import_fields81.text)(),
-    paymentLinkTemplate: (0, import_fields81.text)(),
-    inviteLinkTemplate: (0, import_fields81.text)(),
+    metadata: (0, import_fields82.json)(),
+    swapLinkTemplate: (0, import_fields82.text)(),
+    paymentLinkTemplate: (0, import_fields82.text)(),
+    inviteLinkTemplate: (0, import_fields82.text)(),
     // currency: relationship({
     //   ref: "Currency.stores",
     // }),
-    currencies: (0, import_fields81.relationship)({
+    currencies: (0, import_fields82.relationship)({
       ref: "Currency.stores",
       many: true
     }),
-    paymentProviders: (0, import_fields81.virtual)({
-      field: import_core82.graphql.field({
-        type: import_core82.graphql.list(
-          import_core82.graphql.object()({
+    paymentProviders: (0, import_fields82.virtual)({
+      field: import_core83.graphql.field({
+        type: import_core83.graphql.list(
+          import_core83.graphql.object()({
             name: "PaymentProviderConfig",
             fields: {
-              provider: import_core82.graphql.field({ type: import_core82.graphql.String }),
-              publishableKey: import_core82.graphql.field({ type: import_core82.graphql.String })
+              provider: import_core83.graphql.field({ type: import_core83.graphql.String }),
+              publishableKey: import_core83.graphql.field({ type: import_core83.graphql.String })
             }
           })
         ),
@@ -14714,9 +14773,9 @@ var Store = (0, import_core81.list)({
 });
 
 // features/keystone/models/Swap.ts
-var import_core83 = require("@keystone-6/core");
-var import_fields82 = require("@keystone-6/core/fields");
-var Swap = (0, import_core83.list)({
+var import_core84 = require("@keystone-6/core");
+var import_fields83 = require("@keystone-6/core/fields");
+var Swap = (0, import_core84.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadOrders({ session }) || permissions.canManageOrders({ session }),
@@ -14726,7 +14785,7 @@ var Swap = (0, import_core83.list)({
     }
   },
   fields: {
-    fulfillmentStatus: (0, import_fields82.select)({
+    fulfillmentStatus: (0, import_fields83.select)({
       type: "enum",
       options: [
         {
@@ -14758,7 +14817,7 @@ var Swap = (0, import_core83.list)({
         isRequired: true
       }
     }),
-    paymentStatus: (0, import_fields82.select)({
+    paymentStatus: (0, import_fields83.select)({
       type: "enum",
       options: [
         {
@@ -14802,37 +14861,37 @@ var Swap = (0, import_core83.list)({
         isRequired: true
       }
     }),
-    differenceDue: (0, import_fields82.integer)(),
-    confirmedAt: (0, import_fields82.timestamp)(),
-    metadata: (0, import_fields82.json)(),
-    idempotencyKey: (0, import_fields82.text)(),
-    noNotification: (0, import_fields82.checkbox)(),
-    canceledAt: (0, import_fields82.timestamp)(),
-    allowBackorder: (0, import_fields82.checkbox)(),
-    cart: (0, import_fields82.relationship)({
+    differenceDue: (0, import_fields83.integer)(),
+    confirmedAt: (0, import_fields83.timestamp)(),
+    metadata: (0, import_fields83.json)(),
+    idempotencyKey: (0, import_fields83.text)(),
+    noNotification: (0, import_fields83.checkbox)(),
+    canceledAt: (0, import_fields83.timestamp)(),
+    allowBackorder: (0, import_fields83.checkbox)(),
+    cart: (0, import_fields83.relationship)({
       ref: "Cart.swap"
     }),
-    order: (0, import_fields82.relationship)({
+    order: (0, import_fields83.relationship)({
       ref: "Order.swaps"
     }),
-    address: (0, import_fields82.relationship)({
+    address: (0, import_fields83.relationship)({
       ref: "Address.swaps"
     }),
-    lineItems: (0, import_fields82.relationship)({
+    lineItems: (0, import_fields83.relationship)({
       ref: "LineItem.swap",
       many: true
     }),
-    fulfillments: (0, import_fields82.relationship)({
+    fulfillments: (0, import_fields83.relationship)({
       ref: "Fulfillment.swap",
       many: true
     }),
-    payment: (0, import_fields82.relationship)({
+    payment: (0, import_fields83.relationship)({
       ref: "Payment.swap"
     }),
-    return: (0, import_fields82.relationship)({
+    return: (0, import_fields83.relationship)({
       ref: "Return.swap"
     }),
-    shippingMethods: (0, import_fields82.relationship)({
+    shippingMethods: (0, import_fields83.relationship)({
       ref: "ShippingMethod.swap",
       many: true
     }),
@@ -14841,9 +14900,9 @@ var Swap = (0, import_core83.list)({
 });
 
 // features/keystone/models/TaxProvider.ts
-var import_core84 = require("@keystone-6/core");
-var import_fields83 = require("@keystone-6/core/fields");
-var TaxProvider = (0, import_core84.list)({
+var import_core85 = require("@keystone-6/core");
+var import_fields84 = require("@keystone-6/core/fields");
+var TaxProvider = (0, import_core85.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadUsers({ session }) || permissions.canManageUsers({ session }),
@@ -14853,10 +14912,10 @@ var TaxProvider = (0, import_core84.list)({
     }
   },
   fields: {
-    isInstalled: (0, import_fields83.checkbox)({
+    isInstalled: (0, import_fields84.checkbox)({
       defaultValue: true
     }),
-    regions: (0, import_fields83.relationship)({
+    regions: (0, import_fields84.relationship)({
       ref: "Region.taxProvider",
       many: true
     })
@@ -14864,9 +14923,9 @@ var TaxProvider = (0, import_core84.list)({
 });
 
 // features/keystone/models/TaxRate.ts
-var import_core85 = require("@keystone-6/core");
-var import_fields84 = require("@keystone-6/core/fields");
-var TaxRate = (0, import_core85.list)({
+var import_core86 = require("@keystone-6/core");
+var import_fields85 = require("@keystone-6/core/fields");
+var TaxRate = (0, import_core86.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadUsers({ session }) || permissions.canManageUsers({ session }),
@@ -14876,26 +14935,26 @@ var TaxRate = (0, import_core85.list)({
     }
   },
   fields: {
-    rate: (0, import_fields84.float)(),
-    code: (0, import_fields84.text)(),
-    name: (0, import_fields84.text)({
+    rate: (0, import_fields85.float)(),
+    code: (0, import_fields85.text)(),
+    name: (0, import_fields85.text)({
       validation: {
         isRequired: true
       }
     }),
-    metadata: (0, import_fields84.json)(),
-    products: (0, import_fields84.relationship)({
+    metadata: (0, import_fields85.json)(),
+    products: (0, import_fields85.relationship)({
       ref: "Product.taxRates",
       many: true
     }),
-    productTypes: (0, import_fields84.relationship)({
+    productTypes: (0, import_fields85.relationship)({
       ref: "ProductType.taxRates",
       many: true
     }),
-    region: (0, import_fields84.relationship)({
+    region: (0, import_fields85.relationship)({
       ref: "Region.taxRates"
     }),
-    shippingOptions: (0, import_fields84.relationship)({
+    shippingOptions: (0, import_fields85.relationship)({
       ref: "ShippingOption.taxRates",
       many: true
     }),
@@ -14904,8 +14963,8 @@ var TaxRate = (0, import_core85.list)({
 });
 
 // features/keystone/models/Team.ts
-var import_core86 = require("@keystone-6/core");
-var import_fields85 = require("@keystone-6/core/fields");
+var import_core87 = require("@keystone-6/core");
+var import_fields86 = require("@keystone-6/core/fields");
 var canManageTeams = ({ session }) => {
   if (!isSignedIn({ session })) {
     return false;
@@ -14915,7 +14974,7 @@ var canManageTeams = ({ session }) => {
   }
   return { id: { equals: session?.itemId } };
 };
-var Team = (0, import_core86.list)({
+var Team = (0, import_core87.list)({
   access: {
     operation: {
       create: isSignedIn,
@@ -14934,15 +14993,15 @@ var Team = (0, import_core86.list)({
     hideDelete: (args) => !permissions.canManageUsers(args)
   },
   fields: {
-    name: (0, import_fields85.text)({
+    name: (0, import_fields86.text)({
       validation: { isRequired: true }
     }),
-    description: (0, import_fields85.text)(),
-    members: (0, import_fields85.relationship)({
+    description: (0, import_fields86.text)(),
+    members: (0, import_fields86.relationship)({
       ref: "User.team",
       many: true
     }),
-    leader: (0, import_fields85.relationship)({
+    leader: (0, import_fields86.relationship)({
       ref: "User.teamLead",
       many: false
     }),
@@ -14978,8 +15037,8 @@ var Team = (0, import_core86.list)({
 });
 
 // features/keystone/models/User.ts
-var import_core87 = require("@keystone-6/core");
-var import_fields86 = require("@keystone-6/core/fields");
+var import_core88 = require("@keystone-6/core");
+var import_fields87 = require("@keystone-6/core/fields");
 var canManageUsers = ({ session }) => {
   if (!isSignedIn({ session })) {
     return false;
@@ -14989,7 +15048,7 @@ var canManageUsers = ({ session }) => {
   }
   return { id: { equals: session?.itemId } };
 };
-var User = (0, import_core87.list)({
+var User = (0, import_core88.list)({
   access: {
     operation: {
       create: () => true,
@@ -15008,18 +15067,18 @@ var User = (0, import_core87.list)({
     hideDelete: (args) => !permissions.canManageUsers(args)
   },
   fields: {
-    name: (0, import_fields86.text)({
+    name: (0, import_fields87.text)({
       validation: { isRequired: true }
     }),
-    email: (0, import_fields86.text)({ isIndexed: "unique", validation: { isRequired: true } }),
-    password: (0, import_fields86.password)({
+    email: (0, import_fields87.text)({ isIndexed: "unique", validation: { isRequired: true } }),
+    password: (0, import_fields87.password)({
       validation: {
         length: { min: 10, max: 1e3 },
         isRequired: true,
         rejectCommon: true
       }
     }),
-    role: (0, import_fields86.relationship)({
+    role: (0, import_fields87.relationship)({
       ref: "Role.assignedTo",
       access: {
         create: permissions.canManageUsers,
@@ -15031,54 +15090,54 @@ var User = (0, import_core87.list)({
         }
       }
     }),
-    apiKeys: (0, import_fields86.relationship)({ ref: "ApiKey.user", many: true }),
-    phone: (0, import_fields86.text)(),
-    hasAccount: (0, import_fields86.checkbox)(),
-    addresses: (0, import_fields86.relationship)({
+    apiKeys: (0, import_fields87.relationship)({ ref: "ApiKey.user", many: true }),
+    phone: (0, import_fields87.text)(),
+    hasAccount: (0, import_fields87.checkbox)(),
+    addresses: (0, import_fields87.relationship)({
       ref: "Address.user",
       many: true
     }),
-    orders: (0, import_fields86.relationship)({
+    orders: (0, import_fields87.relationship)({
       ref: "Order.user",
       many: true
     }),
-    orderEvents: (0, import_fields86.relationship)({
+    orderEvents: (0, import_fields87.relationship)({
       ref: "OrderEvent.user",
       many: true
     }),
-    carts: (0, import_fields86.relationship)({
+    carts: (0, import_fields87.relationship)({
       ref: "Cart.user",
       many: true
     }),
-    customerGroups: (0, import_fields86.relationship)({
+    customerGroups: (0, import_fields87.relationship)({
       ref: "CustomerGroup.users",
       many: true
     }),
-    notifications: (0, import_fields86.relationship)({
+    notifications: (0, import_fields87.relationship)({
       ref: "Notification.user",
       many: true
     }),
-    payments: (0, import_fields86.relationship)({
+    payments: (0, import_fields87.relationship)({
       ref: "Payment.user",
       many: true
     }),
-    batchJobs: (0, import_fields86.relationship)({
+    batchJobs: (0, import_fields87.relationship)({
       ref: "BatchJob.createdBy",
       many: true
     }),
-    team: (0, import_fields86.relationship)({
+    team: (0, import_fields87.relationship)({
       ref: "Team.members",
       many: false
     }),
-    teamLead: (0, import_fields86.relationship)({
+    teamLead: (0, import_fields87.relationship)({
       ref: "Team.leader",
       many: true
     }),
-    userField: (0, import_fields86.relationship)({
+    userField: (0, import_fields87.relationship)({
       ref: "UserField.user",
       many: false
     }),
-    onboardingStatus: (0, import_fields86.select)({
+    onboardingStatus: (0, import_fields87.select)({
       options: [
         { label: "Not Started", value: "not_started" },
         { label: "In Progress", value: "in_progress" },
@@ -15088,19 +15147,19 @@ var User = (0, import_core87.list)({
       defaultValue: "not_started"
     }),
     // Account system fields
-    accounts: (0, import_fields86.relationship)({
+    accounts: (0, import_fields87.relationship)({
       ref: "Account.user",
       many: true
     }),
-    invoices: (0, import_fields86.relationship)({
+    invoices: (0, import_fields87.relationship)({
       ref: "Invoice.user",
       many: true
     }),
-    businessAccountRequest: (0, import_fields86.relationship)({
+    businessAccountRequest: (0, import_fields87.relationship)({
       ref: "BusinessAccountRequest.user",
       many: false
     }),
-    customerToken: (0, import_fields86.text)({
+    customerToken: (0, import_fields87.text)({
       ui: {
         createView: { fieldMode: "hidden" },
         itemView: { fieldMode: "read" }
@@ -15109,19 +15168,19 @@ var User = (0, import_core87.list)({
         isNullable: true
       }
     }),
-    tokenGeneratedAt: (0, import_fields86.timestamp)(),
-    orderWebhookUrl: (0, import_fields86.text)({
+    tokenGeneratedAt: (0, import_fields87.timestamp)(),
+    orderWebhookUrl: (0, import_fields87.text)({
       ui: {
         description: "Webhook URL to call when orders are created/updated (for Openship integration)"
       }
     }),
-    ...(0, import_core87.group)({
+    ...(0, import_core88.group)({
       label: "Virtual Fields",
       description: "Calculated fields for user display and cart status",
       fields: {
-        firstName: (0, import_fields86.virtual)({
-          field: import_core87.graphql.field({
-            type: import_core87.graphql.String,
+        firstName: (0, import_fields87.virtual)({
+          field: import_core88.graphql.field({
+            type: import_core88.graphql.String,
             resolve(item) {
               if (!item.name) return "";
               const parts = item.name.trim().split(/\s+/);
@@ -15129,9 +15188,9 @@ var User = (0, import_core87.list)({
             }
           })
         }),
-        lastName: (0, import_fields86.virtual)({
-          field: import_core87.graphql.field({
-            type: import_core87.graphql.String,
+        lastName: (0, import_fields87.virtual)({
+          field: import_core88.graphql.field({
+            type: import_core88.graphql.String,
             resolve(item) {
               if (!item.name) return "";
               const parts = item.name.trim().split(/\s+/);
@@ -15143,9 +15202,9 @@ var User = (0, import_core87.list)({
             }
           })
         }),
-        activeCartId: (0, import_fields86.virtual)({
-          field: import_core87.graphql.field({
-            type: import_core87.graphql.String,
+        activeCartId: (0, import_fields87.virtual)({
+          field: import_core88.graphql.field({
+            type: import_core88.graphql.String,
             async resolve(item, args, context) {
               const sudoContext = context.sudo();
               const activeCarts = await sudoContext.query.Cart.findMany({
@@ -15171,8 +15230,8 @@ var User = (0, import_core87.list)({
             }
           })
         }),
-        billingAddress: (0, import_fields86.virtual)({
-          field: (lists) => import_core87.graphql.field({
+        billingAddress: (0, import_fields87.virtual)({
+          field: (lists) => import_core88.graphql.field({
             type: lists.Address.types.output,
             async resolve(item, args, context) {
               const address = await context.db.Address.findMany({
@@ -15211,9 +15270,9 @@ var User = (0, import_core87.list)({
 });
 
 // features/keystone/models/UserField.ts
-var import_core88 = require("@keystone-6/core");
-var import_fields87 = require("@keystone-6/core/fields");
-var UserField = (0, import_core88.list)({
+var import_core89 = require("@keystone-6/core");
+var import_fields88 = require("@keystone-6/core/fields");
+var UserField = (0, import_core89.list)({
   access: {
     operation: {
       query: ({ session }) => permissions.canReadUsers({ session }) || permissions.canManageUsers({ session }),
@@ -15223,25 +15282,25 @@ var UserField = (0, import_core88.list)({
     }
   },
   fields: {
-    user: (0, import_fields87.relationship)({
+    user: (0, import_fields88.relationship)({
       ref: "User.userField",
       many: false
     }),
-    lastLoginIp: (0, import_fields87.text)(),
-    lastLoginUserAgent: (0, import_fields87.text)(),
-    loginHistory: (0, import_fields87.json)({
+    lastLoginIp: (0, import_fields88.text)(),
+    lastLoginUserAgent: (0, import_fields88.text)(),
+    loginHistory: (0, import_fields88.json)({
       defaultValue: []
     }),
-    preferences: (0, import_fields87.json)({
+    preferences: (0, import_fields88.json)({
       defaultValue: {
         theme: "light",
         notifications: true,
         emailNotifications: true
       }
     }),
-    notes: (0, import_fields87.text)(),
-    lastPasswordChange: (0, import_fields87.timestamp)(),
-    failedLoginAttempts: (0, import_fields87.json)({
+    notes: (0, import_fields88.text)(),
+    lastPasswordChange: (0, import_fields88.timestamp)(),
+    failedLoginAttempts: (0, import_fields88.json)({
       defaultValue: {
         count: 0,
         lastAttempt: null,
@@ -15270,10 +15329,10 @@ var UserField = (0, import_core88.list)({
 });
 
 // features/keystone/models/WebhookEndpoint.ts
-var import_core89 = require("@keystone-6/core");
-var import_fields88 = require("@keystone-6/core/fields");
+var import_core90 = require("@keystone-6/core");
+var import_fields89 = require("@keystone-6/core/fields");
 var import_crypto = __toESM(require("crypto"));
-var WebhookEndpoint = (0, import_core89.list)({
+var WebhookEndpoint = (0, import_core90.list)({
   access: {
     operation: {
       query: permissions.canReadWebhooks,
@@ -15290,21 +15349,21 @@ var WebhookEndpoint = (0, import_core89.list)({
     }
   },
   fields: {
-    url: (0, import_fields88.text)({
+    url: (0, import_fields89.text)({
       validation: { isRequired: true },
       ui: { description: "The URL where webhook events will be sent" }
     }),
-    events: (0, import_fields88.json)({
+    events: (0, import_fields89.json)({
       defaultValue: [],
       ui: {
         description: 'Events to subscribe to, e.g., ["order.created", "product.updated", "cart.completed"]'
       }
     }),
-    isActive: (0, import_fields88.checkbox)({
+    isActive: (0, import_fields89.checkbox)({
       defaultValue: true,
       ui: { description: "Whether this webhook endpoint is currently active" }
     }),
-    secret: (0, import_fields88.text)({
+    secret: (0, import_fields89.text)({
       ui: {
         itemView: { fieldMode: "hidden" },
         description: "Secret key for webhook signature verification (auto-generated)"
@@ -15318,13 +15377,13 @@ var WebhookEndpoint = (0, import_core89.list)({
         }
       }
     }),
-    lastTriggered: (0, import_fields88.timestamp)({
+    lastTriggered: (0, import_fields89.timestamp)({
       ui: {
         itemView: { fieldMode: "read" },
         description: "Last time this webhook was triggered"
       }
     }),
-    failureCount: (0, import_fields88.integer)({
+    failureCount: (0, import_fields89.integer)({
       defaultValue: 0,
       ui: {
         itemView: { fieldMode: "read" },
@@ -15332,7 +15391,7 @@ var WebhookEndpoint = (0, import_core89.list)({
       }
     }),
     // Removed user relationship - webhooks are system-wide based on permissions
-    webhookEvents: (0, import_fields88.relationship)({
+    webhookEvents: (0, import_fields89.relationship)({
       ref: "WebhookEvent.endpoint",
       many: true,
       ui: {
@@ -15340,11 +15399,11 @@ var WebhookEndpoint = (0, import_core89.list)({
         description: "Events sent to this endpoint"
       }
     }),
-    createdAt: (0, import_fields88.timestamp)({
+    createdAt: (0, import_fields89.timestamp)({
       defaultValue: { kind: "now" },
       ui: { itemView: { fieldMode: "read" } }
     }),
-    updatedAt: (0, import_fields88.timestamp)({
+    updatedAt: (0, import_fields89.timestamp)({
       db: { updatedAt: true },
       ui: { itemView: { fieldMode: "read" } }
     })
@@ -15352,9 +15411,9 @@ var WebhookEndpoint = (0, import_core89.list)({
 });
 
 // features/keystone/models/WebhookEvent.ts
-var import_core90 = require("@keystone-6/core");
-var import_fields89 = require("@keystone-6/core/fields");
-var WebhookEvent = (0, import_core90.list)({
+var import_core91 = require("@keystone-6/core");
+var import_fields90 = require("@keystone-6/core/fields");
+var WebhookEvent = (0, import_core91.list)({
   access: {
     operation: {
       query: permissions.canReadWebhooks,
@@ -15374,68 +15433,68 @@ var WebhookEvent = (0, import_core90.list)({
     }
   },
   fields: {
-    eventType: (0, import_fields89.text)({
+    eventType: (0, import_fields90.text)({
       validation: { isRequired: true },
       ui: { description: 'The type of event (e.g., "order.created")' }
     }),
-    resourceId: (0, import_fields89.text)({
+    resourceId: (0, import_fields90.text)({
       validation: { isRequired: true },
       ui: { description: "ID of the resource that triggered the event" }
     }),
-    resourceType: (0, import_fields89.text)({
+    resourceType: (0, import_fields90.text)({
       validation: { isRequired: true },
       ui: { description: 'Type of resource (e.g., "Order", "Product")' }
     }),
-    payload: (0, import_fields89.json)({
+    payload: (0, import_fields90.json)({
       ui: {
         description: "The event payload sent to the webhook",
         itemView: { fieldMode: "read" }
       }
     }),
-    deliveryAttempts: (0, import_fields89.integer)({
+    deliveryAttempts: (0, import_fields90.integer)({
       defaultValue: 0,
       ui: {
         itemView: { fieldMode: "read" },
         description: "Number of delivery attempts"
       }
     }),
-    delivered: (0, import_fields89.checkbox)({
+    delivered: (0, import_fields90.checkbox)({
       defaultValue: false,
       ui: {
         itemView: { fieldMode: "read" },
         description: "Whether the webhook was successfully delivered"
       }
     }),
-    lastAttempt: (0, import_fields89.timestamp)({
+    lastAttempt: (0, import_fields90.timestamp)({
       ui: {
         itemView: { fieldMode: "read" },
         description: "Timestamp of the last delivery attempt"
       }
     }),
-    nextAttempt: (0, import_fields89.timestamp)({
+    nextAttempt: (0, import_fields90.timestamp)({
       ui: {
         itemView: { fieldMode: "read" },
         description: "Timestamp for the next retry attempt"
       }
     }),
-    responseStatus: (0, import_fields89.integer)({
+    responseStatus: (0, import_fields90.integer)({
       ui: {
         itemView: { fieldMode: "read" },
         description: "HTTP status code from the last delivery attempt"
       }
     }),
-    responseBody: (0, import_fields89.text)({
+    responseBody: (0, import_fields90.text)({
       ui: {
         itemView: { fieldMode: "read" },
         displayMode: "textarea",
         description: "Response body from the last delivery attempt"
       }
     }),
-    endpoint: (0, import_fields89.relationship)({
+    endpoint: (0, import_fields90.relationship)({
       ref: "WebhookEndpoint.webhookEvents",
       ui: { description: "The webhook endpoint this event was sent to" }
     }),
-    createdAt: (0, import_fields89.timestamp)({
+    createdAt: (0, import_fields90.timestamp)({
       defaultValue: { kind: "now" },
       ui: { itemView: { fieldMode: "read" } }
     })
@@ -15473,6 +15532,7 @@ var models = {
   Invoice,
   InvoiceLineItem,
   BusinessAccountRequest,
+  LiveStream,
   LineItem,
   LineItemAdjustment,
   LineItemTaxLine,
@@ -16223,7 +16283,7 @@ var { withAuth } = (0, import_auth.createAuth)({
 });
 var keystone_default = withAuth(
   withWebhooks(
-    (0, import_core91.config)({
+    (0, import_core92.config)({
       db: {
         provider: "postgresql",
         url: databaseURL

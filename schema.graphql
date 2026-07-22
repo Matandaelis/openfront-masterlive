@@ -3757,6 +3757,137 @@ input BusinessAccountRequestCreateInput {
   updatedAt: DateTime
 }
 
+type LiveStream {
+  id: ID!
+  title: String
+  description: String
+  status: LiveStreamStatusType
+  channelName: String
+  host: User
+  products(where: ProductWhereInput! = {}, orderBy: [ProductOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: ProductWhereUniqueInput): [Product!]
+  productsCount(where: ProductWhereInput! = {}): Int
+  pinnedProduct: Product
+  scheduledAt: DateTime
+  startedAt: DateTime
+  endedAt: DateTime
+  coverImage: String
+  viewerCount: Int
+  likes: Int
+  metadata: JSON
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+enum LiveStreamStatusType {
+  scheduled
+  live
+  ended
+}
+
+input LiveStreamWhereUniqueInput {
+  id: ID
+  channelName: String
+}
+
+input LiveStreamWhereInput {
+  AND: [LiveStreamWhereInput!]
+  OR: [LiveStreamWhereInput!]
+  NOT: [LiveStreamWhereInput!]
+  id: IDFilter
+  title: StringFilter
+  description: StringFilter
+  status: LiveStreamStatusTypeNullableFilter
+  channelName: StringFilter
+  host: UserWhereInput
+  products: ProductManyRelationFilter
+  pinnedProduct: ProductWhereInput
+  scheduledAt: DateTimeNullableFilter
+  startedAt: DateTimeNullableFilter
+  endedAt: DateTimeNullableFilter
+  coverImage: StringFilter
+  viewerCount: IntNullableFilter
+  likes: IntNullableFilter
+  createdAt: DateTimeFilter
+  updatedAt: DateTimeFilter
+}
+
+input LiveStreamStatusTypeNullableFilter {
+  equals: LiveStreamStatusType
+  in: [LiveStreamStatusType!]
+  notIn: [LiveStreamStatusType!]
+  not: LiveStreamStatusTypeNullableFilter
+}
+
+input LiveStreamOrderByInput {
+  id: OrderDirection
+  title: OrderDirection
+  description: OrderDirection
+  status: OrderDirection
+  channelName: OrderDirection
+  scheduledAt: OrderDirection
+  startedAt: OrderDirection
+  endedAt: OrderDirection
+  coverImage: OrderDirection
+  viewerCount: OrderDirection
+  likes: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+}
+
+input LiveStreamUpdateInput {
+  title: String
+  description: String
+  status: LiveStreamStatusType
+  channelName: String
+  host: UserRelateToOneForUpdateInput
+  products: ProductRelateToManyForUpdateInput
+  pinnedProduct: ProductRelateToOneForUpdateInput
+  scheduledAt: DateTime
+  startedAt: DateTime
+  endedAt: DateTime
+  coverImage: String
+  viewerCount: Int
+  likes: Int
+  metadata: JSON
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+input ProductRelateToOneForUpdateInput {
+  create: ProductCreateInput
+  connect: ProductWhereUniqueInput
+  disconnect: Boolean
+}
+
+input LiveStreamUpdateArgs {
+  where: LiveStreamWhereUniqueInput!
+  data: LiveStreamUpdateInput!
+}
+
+input LiveStreamCreateInput {
+  title: String
+  description: String
+  status: LiveStreamStatusType
+  channelName: String
+  host: UserRelateToOneForCreateInput
+  products: ProductRelateToManyForCreateInput
+  pinnedProduct: ProductRelateToOneForCreateInput
+  scheduledAt: DateTime
+  startedAt: DateTime
+  endedAt: DateTime
+  coverImage: String
+  viewerCount: Int
+  likes: Int
+  metadata: JSON
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+input ProductRelateToOneForCreateInput {
+  create: ProductCreateInput
+  connect: ProductWhereUniqueInput
+}
+
 type LineItem {
   id: ID!
   quantity: Int
@@ -6588,12 +6719,6 @@ input ProductOptionUpdateInput {
   updatedAt: DateTime
 }
 
-input ProductRelateToOneForUpdateInput {
-  create: ProductCreateInput
-  connect: ProductWhereUniqueInput
-  disconnect: Boolean
-}
-
 input ProductOptionValueRelateToManyForUpdateInput {
   disconnect: [ProductOptionValueWhereUniqueInput!]
   set: [ProductOptionValueWhereUniqueInput!]
@@ -6613,11 +6738,6 @@ input ProductOptionCreateInput {
   productOptionValues: ProductOptionValueRelateToManyForCreateInput
   createdAt: DateTime
   updatedAt: DateTime
-}
-
-input ProductRelateToOneForCreateInput {
-  create: ProductCreateInput
-  connect: ProductWhereUniqueInput
 }
 
 input ProductOptionValueRelateToManyForCreateInput {
@@ -9833,6 +9953,12 @@ type Mutation {
   updateBusinessAccountRequests(data: [BusinessAccountRequestUpdateArgs!]!): [BusinessAccountRequest]
   deleteBusinessAccountRequest(where: BusinessAccountRequestWhereUniqueInput!): BusinessAccountRequest
   deleteBusinessAccountRequests(where: [BusinessAccountRequestWhereUniqueInput!]!): [BusinessAccountRequest]
+  createLiveStream(data: LiveStreamCreateInput!): LiveStream
+  createLiveStreams(data: [LiveStreamCreateInput!]!): [LiveStream]
+  updateLiveStream(where: LiveStreamWhereUniqueInput!, data: LiveStreamUpdateInput!): LiveStream
+  updateLiveStreams(data: [LiveStreamUpdateArgs!]!): [LiveStream]
+  deleteLiveStream(where: LiveStreamWhereUniqueInput!): LiveStream
+  deleteLiveStreams(where: [LiveStreamWhereUniqueInput!]!): [LiveStream]
   createLineItem(data: LineItemCreateInput!): LineItem
   createLineItems(data: [LineItemCreateInput!]!): [LineItem]
   updateLineItem(where: LineItemWhereUniqueInput!, data: LineItemUpdateInput!): LineItem
@@ -10321,6 +10447,9 @@ type Query {
   businessAccountRequest(where: BusinessAccountRequestWhereUniqueInput!): BusinessAccountRequest
   businessAccountRequests(where: BusinessAccountRequestWhereInput! = {}, orderBy: [BusinessAccountRequestOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: BusinessAccountRequestWhereUniqueInput): [BusinessAccountRequest!]
   businessAccountRequestsCount(where: BusinessAccountRequestWhereInput! = {}): Int
+  liveStream(where: LiveStreamWhereUniqueInput!): LiveStream
+  liveStreams(where: LiveStreamWhereInput! = {}, orderBy: [LiveStreamOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: LiveStreamWhereUniqueInput): [LiveStream!]
+  liveStreamsCount(where: LiveStreamWhereInput! = {}): Int
   lineItem(where: LineItemWhereUniqueInput!): LineItem
   lineItems(where: LineItemWhereInput! = {}, orderBy: [LineItemOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: LineItemWhereUniqueInput): [LineItem!]
   lineItemsCount(where: LineItemWhereInput! = {}): Int
@@ -10788,120 +10917,4 @@ type InvoicePaymentResult {
   success: Boolean!
   message: String!
   error: String
-}
-
-enum LiveStreamStatusType {
-  scheduled
-  live
-  ended
-}
-
-type LiveStream {
-  id: ID!
-  title: String
-  description: String
-  status: LiveStreamStatusType
-  channelName: String
-  scheduledAt: DateTime
-  startedAt: DateTime
-  endedAt: DateTime
-  coverImage: String
-  viewerCount: Int
-  likes: Int
-  host: User
-  pinnedProduct: Product
-  products(where: ProductWhereInput! = {}, orderBy: [ProductOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: ProductWhereUniqueInput): [Product!]
-  productsCount(where: ProductWhereInput! = {}): Int
-  createdAt: DateTime
-  updatedAt: DateTime
-}
-
-input LiveStreamWhereUniqueInput {
-  id: ID
-}
-
-input LiveStreamWhereInput {
-  AND: [LiveStreamWhereInput!]
-  OR: [LiveStreamWhereInput!]
-  NOT: [LiveStreamWhereInput!]
-  id: IDFilter
-  title: StringFilter
-  description: StringFilter
-  status: LiveStreamStatusTypeNullableFilter
-  channelName: StringFilter
-  scheduledAt: DateTimeNullableFilter
-  startedAt: DateTimeNullableFilter
-  endedAt: DateTimeNullableFilter
-  coverImage: StringFilter
-  viewerCount: IntNullableFilter
-  likes: IntNullableFilter
-  host: UserWhereInput
-  pinnedProduct: ProductWhereInput
-  products: ProductManyRelationFilter
-  createdAt: DateTimeFilter
-  updatedAt: DateTimeFilter
-}
-
-input LiveStreamStatusTypeNullableFilter {
-  equals: LiveStreamStatusType
-  in: [LiveStreamStatusType!]
-  notIn: [LiveStreamStatusType!]
-  not: LiveStreamStatusTypeNullableFilter
-}
-
-input LiveStreamOrderByInput {
-  id: OrderDirection
-  title: OrderDirection
-  description: OrderDirection
-  status: OrderDirection
-  channelName: OrderDirection
-  scheduledAt: OrderDirection
-  startedAt: OrderDirection
-  endedAt: OrderDirection
-  coverImage: OrderDirection
-  viewerCount: OrderDirection
-  likes: OrderDirection
-  createdAt: OrderDirection
-  updatedAt: OrderDirection
-}
-
-input LiveStreamUpdateInput {
-  title: String
-  description: String
-  status: LiveStreamStatusType
-  channelName: String
-  scheduledAt: DateTime
-  startedAt: DateTime
-  endedAt: DateTime
-  coverImage: String
-  viewerCount: Int
-  likes: Int
-  host: UserRelateToOneForUpdateInput
-  pinnedProduct: ProductRelateToOneForUpdateInput
-  products: ProductRelateToManyForUpdateInput
-  createdAt: DateTime
-  updatedAt: DateTime
-}
-
-input LiveStreamUpdateArgs {
-  where: LiveStreamWhereUniqueInput!
-  data: LiveStreamUpdateInput!
-}
-
-input LiveStreamCreateInput {
-  title: String
-  description: String
-  status: LiveStreamStatusType
-  channelName: String
-  scheduledAt: DateTime
-  startedAt: DateTime
-  endedAt: DateTime
-  coverImage: String
-  viewerCount: Int
-  likes: Int
-  host: UserRelateToOneForCreateInput
-  pinnedProduct: ProductRelateToOneForCreateInput
-  products: ProductRelateToManyForCreateInput
-  createdAt: DateTime
-  updatedAt: DateTime
 }
