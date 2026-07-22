@@ -96,10 +96,30 @@ export async function GET(req: NextRequest) {
       );
     }
 
+    // Generate RTM token for messaging/chat
+    let rtmToken = "";
+    if (appId && appCertificate) {
+      try {
+        const { RtmTokenBuilder } = await import("agora-token");
+        const userAccount = uidParam || "0";
+        rtmToken = RtmTokenBuilder.buildToken(
+          appId,
+          appCertificate,
+          userAccount,
+          RtmTokenBuilder.RtmUserTypes.NORMAL,
+          tokenExpireSeconds,
+          privilegeExpireSeconds
+        );
+      } catch (err) {
+        console.warn("RTM token generation failed:", err);
+      }
+    }
+
     return NextResponse.json({
       appId,
       channelName,
       token: token || null,
+      rtmToken: rtmToken || null,
       uid,
       role: roleParam,
     });
