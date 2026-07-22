@@ -1,14 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { DotsShader } from "../dots-shader";
 
 interface HeroProps {
   title?: string;
   description?: string;
   logoColor?: string;
+  countryCode?: string;
 }
 
-const Hero = ({ title, description, logoColor }: HeroProps) => {
+const Hero = ({ title, description, logoColor, countryCode = "us" }: HeroProps) => {
   const hueRotation = logoColor || "0";
 
   return (
@@ -47,6 +49,20 @@ const Hero = ({ title, description, logoColor }: HeroProps) => {
             {description || "Powered by Openfront and Next.js"}
           </h2>
         </span>
+        <div className="flex gap-4 mt-4">
+          <Link
+            href={`/${countryCode}/live`}
+            className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors"
+          >
+            Watch Live Shopping
+          </Link>
+          <Link
+            href={`/${countryCode}/store`}
+            className="px-6 py-3 border border-blue-400 text-blue-400 hover:bg-blue-400 hover:text-slate-950 font-semibold rounded-lg transition-colors"
+          >
+            Browse Store
+          </Link>
+        </div>
       </div>
     </div>
   );

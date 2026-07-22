@@ -40,6 +40,7 @@ export async function HomePage(props: {
         title={store?.homepageTitle}
         description={store?.homepageDescription}
         logoColor={store?.logoColor}
+        countryCode={countryCode}
       />
       <div className="py-12">
         <ul className="flex flex-col gap-x-6">
