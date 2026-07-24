@@ -61,30 +61,7 @@ export async function GET(req: NextRequest) {
           privilegeExpireSeconds
         );
       } catch (err) {
-        // Fallback to legacy agora-access-token if agora-token is not installed
-        try {
-          const legacy = await import("agora-access-token");
-          const currentTimestamp = Math.floor(Date.now() / 1000);
-          const privilegeExpiredTs = currentTimestamp + tokenExpireSeconds;
-          const role =
-            roleParam === "publisher" || roleParam === "host"
-              ? legacy.RtcRole.PUBLISHER
-              : legacy.RtcRole.SUBSCRIBER;
-
-          token = legacy.RtcTokenBuilder.buildTokenWithUid(
-            appId,
-            appCertificate,
-            channelName,
-            uid,
-            role,
-            privilegeExpiredTs
-          );
-        } catch (legacyErr) {
-          console.warn(
-            "Agora token generation failed. Ensure `agora-token` or `agora-access-token` is installed:",
-            legacyErr
-          );
-        }
+        console.warn("Agora token generation failed. Ensure `agora-token` is installed:", err);
       }
     } else {
       // Warn in development if credentials are missing
