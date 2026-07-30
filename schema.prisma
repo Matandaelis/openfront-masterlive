@@ -601,11 +601,75 @@ model LiveStream {
   viewerCount     Int?                 @default(0)
   likes           Int?                 @default(0)
   metadata        Json?
+  comments        LiveStreamComment[]  @relation("LiveStream_comments")
+  reactions       LiveStreamReaction[] @relation("LiveStream_reactions")
+  promotions      LiveStreamPromotion[]@relation("LiveStream_promotions")
   createdAt       DateTime             @default(now())
   updatedAt       DateTime             @default(now()) @updatedAt
 
   @@index([hostId])
   @@index([pinnedProductId])
+}
+
+model LiveStreamComment {
+  id            String      @id @default(cuid())
+  liveStream    LiveStream  @relation("LiveStream_comments", fields: [liveStreamId], references: [id], onDelete: Cascade)
+  liveStreamId  String
+  user          User?       @relation("LiveStreamComment_user", fields: [userId], references: [id], onDelete: SetNull)
+  userId        String?
+  content       String
+  likeCount     Int         @default(0)
+  createdAt     DateTime    @default(now())
+
+  @@index([liveStreamId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model LiveStreamReaction {
+  id            String      @id @default(cuid())
+  liveStream    LiveStream  @relation("LiveStream_reactions", fields: [liveStreamId], references: [id], onDelete: Cascade)
+  liveStreamId  String
+  user          User?       @relation("LiveStreamReaction_user", fields: [userId], references: [id], onDelete: SetNull)
+  userId        String?
+  type          String      @default("like") // like, heart, wow, fire, etc
+  createdAt     DateTime    @default(now())
+
+  @@unique([liveStreamId, userId, type])
+  @@index([liveStreamId])
+  @@index([userId])
+}
+
+model LiveStreamFollower {
+  id              String      @id @default(cuid())
+  follower        User        @relation("LiveStreamFollower_follower", fields: [followerId], references: [id], onDelete: Cascade)
+  followerId      String
+  followedHost    User        @relation("LiveStreamFollower_host", fields: [hostId], references: [id], onDelete: Cascade)
+  hostId          String
+  createdAt       DateTime    @default(now())
+
+  @@unique([followerId, hostId])
+  @@index([followerId])
+  @@index([hostId])
+}
+
+model LiveStreamPromotion {
+  id            String      @id @default(cuid())
+  liveStream    LiveStream  @relation("LiveStream_promotions", fields: [liveStreamId], references: [id], onDelete: Cascade)
+  liveStreamId  String
+  code          String      @unique
+  discountType  String      @default("percentage") // percentage or fixed
+  discountValue Decimal     @db.Decimal(10, 2)
+  maxUses       Int         @default(0) // 0 = unlimited
+  currentUses   Int         @default(0)
+  isActive      Boolean     @default(true)
+  startsAt      DateTime    @default(now())
+  expiresAt     DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([liveStreamId])
+  @@index([code])
 }
 
 model LineItem {
